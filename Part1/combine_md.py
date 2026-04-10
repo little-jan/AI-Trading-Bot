@@ -1,0 +1,193 @@
+"""
+combine_md.py
+=============
+Combines individual Part 1 synopsis files into part1-combined.md.
+
+Usage:
+    python combine_md.py
+
+Looks for files matching:  Part1/*/part1-*.md
+Skips:                     Part1/part1-combined.md  (the output file itself)
+
+The comparison/conclusions section at the bottom of part1-combined.md
+is preserved from the existing file if it already exists, or a
+placeholder is inserted if it doesn't.
+"""
+
+import os
+import glob
+import re
+from datetime import datetime
+
+# ── Config ──────────────────────────────────────────────────────────────────
+PART1_DIR       = "Part1"
+OUTPUT_FILE     = os.path.join(PART1_DIR, "part1-combined.md")
+SYNOPSIS_GLOB   = os.path.join(PART1_DIR, "*", "part1-*.md")
+
+# The heading that marks the start of the conclusions section in the output.
+# Everything from this heading onward is preserved across re-runs.
+CONCLUSIONS_HEADING = "## Comparison and Conclusions"
+
+# ── Helpers ──────────────────────────────────────────────────────────────────
+
+def find_synopsis_files() -> list[str]:
+    """Return sorted list of per-member synopsis files, excluding the output."""
+    files = sorted(glob.glob(SYNOPSIS_GLOB))
+    files = [f for f in files if os.path.abspath(f) != os.path.abspath(OUTPUT_FILE)]
+    return files
+
+
+def extract_author(filepath: str) -> str:
+    """
+    Derive author name from the folder name, e.g.
+        Part1/Zaya/part1-Zaya.md  ->  'Zaya'
+    Falls back to the folder name if the pattern isn't matched.
+    """
+    parts = filepath.replace("\\", "/").split("/")
+    if len(parts) >= 2:
+        return parts[-2]
+    return os.path.splitext(os.path.basename(filepath))[0]
+
+
+def read_synopsis(filepath: str) -> str:
+    """Read a synopsis file and return its content, stripping a leading H1 title."""
+    with open(filepath, "r", encoding="utf-8") as f:
+        content = f.read().strip()
+
+    # Remove the first H1 heading line (it will be reinserted as a section header)
+    lines = content.splitlines()
+    if lines and lines[0].startswith("# "):
+        lines = lines[1:]
+        content = "\n".join(lines).lstrip("\n")
+
+    return content
+
+
+def load_existing_conclusions() -> str:
+    """
+    If part1-combined.md already exists, extract and return the conclusions
+    section so it isn't overwritten on re-runs.
+    Returns an empty string if the file doesn't exist or has no conclusions.
+    """
+    if not os.path.exists(OUTPUT_FILE):
+        return ""
+    with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+        existing = f.read()
+    idx = existing.find(CONCLUSIONS_HEADING)
+    if idx == -1:
+        return ""
+    return existing[idx:].strip()
+
+
+def placeholder_conclusions() -> str:
+    return f"""{CONCLUSIONS_HEADING}
+
+*(1–2 pages maximum as per spec — fill this in as a team)*
+
+### Why these algorithms?
+
+[Explain why the chosen algorithms are suitable for the trading bot
+optimisation problem — population-based, continuous real-valued search,
+gradient-free, applicable to 14–21 dimensional spaces.]
+
+### Chronology and taxonomy
+
+[Add a timeline / taxonomy diagram here. Example:
+
+    1992          1995          1997                    2014
+     GA            PSO           DE                     GWO
+     |             |             |                       |
+     └── Evolutionary ──────────┘     └── Swarm Intel. ─┘
+]
+
+### Key distinctions relevant to Part 2
+
+| Property | Algorithm A | Algorithm B | Algorithm C | Algorithm D |
+|---|---|---|---|---|
+| Year | | | | |
+| Metaphor | | | | |
+| Variation mechanism | | | | |
+| Known strength | | | | |
+| Known weakness | | | | |
+
+### Algorithms selected for Part 2
+
+[State which algorithms you will test in Part 2 and why.]
+
+### References
+
+*(IEEE style — consolidate all references from individual synopses here)*
+"""
+
+
+# ── Main ─────────────────────────────────────────────────────────────────────
+
+def combine():
+    files = find_synopsis_files()
+
+    if not files:
+        print(f"No synopsis files found matching: {SYNOPSIS_GLOB}")
+        print("Expected pattern: Part1/<MemberName>/part1-<MemberName>.md")
+        return
+
+    print(f"Found {len(files)} synopsis file(s):")
+    for f in files:
+        status = "✓" if os.path.getsize(f) > 200 else "⚠ (looks empty/stub)"
+        print(f"  {status}  {f}")
+
+    # Preserve existing conclusions section (so the team doesn't lose edits)
+    conclusions = load_existing_conclusions() or placeholder_conclusions()
+
+    # ── Build output ─────────────────────────────────────────────────────────
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+    lines = []
+
+    lines.append("# CITS4404 Part 1 — Nature-Inspired Algorithms: Literature Review")
+    lines.append("")
+    lines.append("**Team number:** [INSERT]  ")
+    lines.append("**Members:** " + " · ".join(extract_author(f) for f in files) + "  ")
+    lines.append("**Word count:** [INSERT before submission]  ")
+    lines.append(f"*Auto-generated by combine_md.py on {timestamp}*")
+    lines.append("")
+    lines.append("---")
+    lines.append("")
+
+    # ── Individual synopses ───────────────────────────────────────────────────
+    lines.append("## Synopses")
+    lines.append("")
+
+    for filepath in files:
+        author  = extract_author(filepath)
+        content = read_synopsis(filepath)
+
+        lines.append(f"### {author}")
+        lines.append("")
+        lines.append(content)
+        lines.append("")
+        lines.append("---")
+        lines.append("")
+
+    # ── Comparison / conclusions ──────────────────────────────────────────────
+    lines.append(conclusions)
+    lines.append("")
+
+    # ── Write file ────────────────────────────────────────────────────────────
+    output = "\n".join(lines)
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        f.write(output)
+
+    word_count = len(re.findall(r"\b\w+\b", output))
+    print(f"\n✓  Written to: {OUTPUT_FILE}")
+    print(f"   Approx word count: {word_count}  (excluding diagrams/refs as per spec)")
+    print(f"   Synopses included: {len(files)}")
+
+    missing = [
+        name for name in ["Jacob", "Janelle", "QiMing", "Zaya"]
+        if not any(name.lower() in f.lower() for f in files)
+    ]
+    if missing:
+        print(f"\n⚠  Still missing synopses from: {', '.join(missing)}")
+
+
+if __name__ == "__main__":
+    combine()
