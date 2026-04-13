@@ -19,7 +19,7 @@ cits4404-trading-bot/
 │   ├── Janelle/
 │   │   └── part1-Janelle.md      # DE synopsis (Janelle)
 │   ├── QiMing/
-│   │   └── part1-QiMing.md       # GWO synopsis (QiMing)
+│   │   └── part1-QiMing.md       # IGWO synopsis (QiMing)
 │   └── part1-combined.md         # Combined report with comparison section
 │
 ├── Part2/                        # Trading bot implementation
