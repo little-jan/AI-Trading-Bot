@@ -4,12 +4,6 @@ CITS4404 – Part 1
 
 ---
 
-## Reference
-
-NA
-
----
-
 ## What problem with existing algorithms is this paper attempting to solve?
 
 Differential Evolution (DE) algorithm was first proposed in 1995 by K.V. Price and R. Storn 
