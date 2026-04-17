@@ -42,7 +42,7 @@ as GA algorithm will search the space more thoroughly when the temperature 'cool
 ## What is the new idea presented in this paper?
 
 DE uses a self-organising optimisation method, making it easier to implement and hence user-friendly:
-where that the difference vector of two randomly chosen population vectors are taken to affect every population vector.
+where that the difference vector of two randomly chosen population vectors are taken to affect every population vector [2].
 Furthermore, DE is a greedy algorithm, hence contributing to its speedy and consistent convergence.
 
 ---
@@ -50,10 +50,10 @@ Furthermore, DE is a greedy algorithm, hence contributing to its speedy and cons
 ## How is the new approach demonstrated? What are the results/outcomes and how are they validated?
 
 DE participated in the First International IEEE Competition on Evolutionary Optimisation and 
-proved to be the fastest evolutionary algorithm. 
+proved to be the fastest evolutionary algorithm [3]. 
 This competition involved problems related to the Traveling Salesman Problem, involving large and small sets of this problem.
 For each problem, out of five experiments consisting, each, of twenty random trials, 
-participants had to provide the best and the average result.
+participants had to provide the best and the average result [4].
 
 Storn and Price also conducted various tests comparing other algorithms to DE to determine the usefulness of DE, 
 one test (Testbed #1) including the usage of the De Jong function. 
@@ -72,3 +72,10 @@ The ease of use of DE's control variables as well as its simple implementation s
 
 
 ## References
+[1]A. Qing, “Basics of Differential Evolution,” Evolutionary Learning and Optimization, pp. 19–42, 2010, doi: https://doi.org/10.1007/978-3-642-12869-1_2.
+
+[2]R. Storn and K. Price, “Differential Evolution – A Simple and Efficient Heuristic for global Optimization over Continuous Spaces,” Journal of Global Optimization, vol. 11, no. 4, pp. 341–359, 1997, doi: https://doi.org/10.1023/a:1008202821328.
+
+[3]S. Das, P. N. Suganthan, and C. A. Coello Coello, “Guest Editorial Special Issue on Differential Evolution,” IEEE Transactions on Evolutionary Computation, vol. 15, no. 1, pp. 1–3, Feb. 2011, doi: https://doi.org/10.1109/tevc.2011.2108970.
+
+[4]H. Bersini, M. Dorigo, S. Langerman, G. Seront, and L. Gambardella, “Results of the first international contest on evolutionary optimisation (1st ICEO),” Proceedings of IEEE International Conference on Evolutionary Computation, pp. 611–615, Jun. 1996, doi: https://doi.org/10.1109/icec.1996.542670.
