@@ -114,4 +114,5 @@ Therefore, while the conclusions are valid within the scope of the experiments, 
 ## References
 
 [1] Y. Hou, H. Gao, Z. Wang, and C. Du, “Improved Grey Wolf Optimization Algorithm and Application,” Sensors, vol. 22, p. 3810, May 2022, doi: 10.3390/s22103810.
+
 [2] “(PDF) Grey Wolf Optimization (GWO) Algorithm,” ResearchGate, doi: 10.1007/978-981-10-5221-7_9.
