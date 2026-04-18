@@ -152,6 +152,15 @@ def combine():
     lines.append("---")
     lines.append("")
 
+    # ── Intro section (preserved across re-runs) ─────────────────────────────
+    intro_file = os.path.join(PART1_DIR, "intro.md")
+    if os.path.exists(intro_file):
+        with open(intro_file, "r", encoding="utf-8") as f:
+            lines.append(f.read().strip())
+        lines.append("")
+        lines.append("---")
+        lines.append("")
+
     # ── Individual synopses ───────────────────────────────────────────────────
     lines.append("## Synopses")
     lines.append("")

@@ -1,178 +1,32 @@
-# Particle Swarm Optimisation (PSO)
-**Synopsis by Zaya**  
-CITS4404 – Part 1
+# Particle Swarm Optimisation: A Literature Review
+**Zaya — CITS4404 Part 1**
 
 ---
 
-## Reference
+**Problem addressed.** By the mid-1990s, Genetic Algorithms (GAs) dominated population-based optimisation but required carefully designed, domain-specific crossover and mutation operators. Kennedy and Eberhart (1995) set out to build a competitive optimiser that instead modelled *social learning* — how individuals in a group share knowledge — eliminating operator design entirely while retaining the population-based exploration that makes GAs robust.
 
-Kennedy, J. and Eberhart, R. (1995) "Particle Swarm Optimization,"
-*Proceedings of the IEEE International Conference on Neural Networks*,
-Perth, Australia, vol. 4, pp. 1942–1948. IEEE.
-doi: 10.1109/ICNN.1995.488968
+**Why previous approaches were insufficient.** GAs impose heavy design burden: crossover and mutation operators must be tailored to the solution representation, and their performance is sensitive to these choices. Single-point search methods (gradient descent, hill climbing) fail on non-differentiable or multimodal landscapes. No existing method combined gradient-free search with the simplicity of a small, fixed parameter set applicable across continuous domains.
 
----
+**The new idea.** PSO maintains a swarm of *N* particles, each a candidate solution with a position *x* and velocity *v*. At every iteration both are updated by:
 
-## 1. What problem with existing algorithms is this paper attempting to solve?
+&nbsp;&nbsp;&nbsp;&nbsp;*v*(t+1) = ω · *v*(t) + c₁r₁(pbest − *x*(t)) + c₂r₂(gbest − *x*(t))
 
-<!-- READING GUIDE: Find this in the introduction (pages 1–2 of the paper).
-     Look for what the authors say is missing or flawed in prior work.
-     Key phrase to find: how does PSO differ from GA? -->
+&nbsp;&nbsp;&nbsp;&nbsp;*x*(t+1) = *x*(t) + *v*(t+1)
 
-*(Write 2–3 sentences here after reading the introduction.)*
+where `pbest` is the particle's personal best position, `gbest` is the swarm's global best, r₁, r₂ ∈ [0,1] are random scalars, ω is the inertia weight, and c₁, c₂ are acceleration coefficients. No gradient is required. Subsequent key extensions include Shi and Eberhart's (1998) linearly decreasing inertia weight (ω from ~0.9 to ~0.4), which balances exploration with exploitation, and Clerc and Kennedy's (2002) constriction factor that provides convergence guarantees. Kennedy and Mendes (2002) showed that *local-best* topologies (particles share only with neighbours) preserve diversity at the cost of speed compared to the default *global-best* topology.
 
-By 1995, Genetic Algorithms (GAs) were the dominant population-based optimiser for
-continuous functions. However, GAs rely on biologically motivated operators —
-crossover and mutation — that are complex to implement and require careful parameter
-tuning. Kennedy and Eberhart sought a simpler mechanism grounded in **social
-behaviour** rather than genetics: the emergent intelligence of bird flocking and fish
-schooling, where individuals adjust their trajectory based on their own experience
-and the knowledge of their neighbours.
+**Demonstration and validation.** The original paper tested PSO on several continuous benchmark functions (e.g. De Jong's suite) and a neural network training task, comparing against a GA baseline. Results were promising but limited: a single run per configuration, no statistical significance testing, and a small benchmark set by today's standards. Subsequent CEC benchmark studies (e.g. Price et al., 2019) have confirmed PSO's competitiveness across higher-dimensional, multimodal problems, validating the core claims made in 1995.
 
----
-
-## 2. Why, or in what respect, have previous attempts failed?
-
-<!-- READING GUIDE: Look for what specific property or behaviour is lacking.
-     For PSO the argument is about simplicity and social learning. -->
-
-*(Write 2–3 sentences here.)*
-
-GAs require domain-specific choices — representation encoding, crossover operators,
-selection pressure — that make them difficult to apply out-of-the-box to continuous
-real-valued search spaces. Evolution Strategies (Rechenberg 1973; Schwefel 1995),
-while better suited to continuous problems, still rely on self-adaptation of mutation
-step-sizes, adding complexity. The authors argue that a direct model of collective
-social learning — where agents share information about the best positions found —
-can achieve competitive optimisation with far fewer moving parts.
-
----
-
-## 3. What is the new idea presented in this paper?
-
-<!-- READING GUIDE: This is the algorithm description section.
-     Focus on the velocity update equation — that is the core novelty.
-     Write pseudocode in your own words below. -->
-
-PSO maintains a **swarm** of particles, each representing a candidate solution
-(a position vector in the search space). At each iteration, every particle updates
-its velocity and position according to:
-
-```
-v(t+1) = ω · v(t)
-        + c₁ · r₁ · (pbest - x(t))    ← cognitive: pull toward personal best
-        + c₂ · r₂ · (gbest - x(t))    ← social: pull toward global best
-
-x(t+1) = x(t) + v(t+1)
-```
-
-Where:
-- `ω`  = inertia weight (controls exploration vs exploitation trade-off)
-- `c₁, c₂` = acceleration coefficients (typically both = 2.0)
-- `r₁, r₂` = random values in [0, 1] sampled each iteration
-- `pbest` = best position this particle has ever found
-- `gbest` = best position any particle in the swarm has ever found
-
-The key insight is that **no crossover or mutation operator is needed**. The social
-sharing of `gbest` across the entire swarm drives convergence, while the personal
-memory `pbest` preserves individual exploration history.
-
-**Pseudocode:**
-
-```
-Initialise N particles with random positions x and velocities v
-Evaluate fitness of each particle; set pbest = x, gbest = best of all pbests
-
-For each iteration t = 1, 2, ..., T_max:
-    For each particle i:
-        Update velocity: v_i = ω·v_i + c₁·r₁·(pbest_i - x_i) + c₂·r₂·(gbest - x_i)
-        Clip velocity to [v_min, v_max]
-        Update position: x_i = x_i + v_i
-        Evaluate fitness f(x_i)
-        If f(x_i) better than f(pbest_i): pbest_i = x_i
-        If f(x_i) better than f(gbest):   gbest = x_i
-
-Return gbest as the best solution found
-```
-
----
-
-## 4. How is the new approach demonstrated?
-
-<!-- READING GUIDE: Read the experiments / results section.
-     What benchmark functions were used? What was PSO compared against? -->
-
-*(Write 2–3 sentences here after reading the experiments section.)*
-
-The authors demonstrated PSO on standard nonlinear benchmark functions commonly
-used to evaluate optimisers, including the De Jong test suite. PSO was compared
-directly against a GA with equivalent population size and number of evaluations.
-The implementation was tested in both a **global best** topology (all particles
-share one `gbest`) and a **local best** topology (particles only share with
-their nearest neighbours in the swarm), showing that local topology provides
-better diversity at the cost of convergence speed.
-
----
-
-## 5. What are the results or outcomes and how are they validated?
-
-<!-- READING GUIDE: Look for tables or figures comparing PSO vs GA.
-     Note: does PSO always win, or only on some functions? -->
-
-*(Write 3–4 sentences here.)*
-
-PSO matched or exceeded GA performance on the benchmark functions tested, while
-requiring significantly fewer lines of code and fewer algorithm-specific parameters.
-The global-best variant converged faster but was prone to premature convergence on
-multimodal functions. The local-best variant was more robust but slower. The paper
-did not provide extensive statistical validation (e.g., no repeated trials with
-confidence intervals), which limits the strength of its empirical claims — a
-reflection of the standards of the field at the time.
-
-**Relevance to the trading bot:** The trading bot fitness function is almost certainly
-multimodal — multiple combinations of window sizes and weights may produce similar
-back-test returns, with no gradient information available. PSO's gradient-free
-nature makes it directly applicable, but the premature convergence risk on multimodal
-landscapes is a concern worth investigating in Part 2.
-
----
-
-## 6. Assessment of the conclusions
-
-<!-- READING GUIDE: Are the claims justified by the evidence?
-     Consider: sample size of experiments, comparison baselines, overfitting risk. -->
-
-*(Write 3–4 sentences here — including your own critical view.)*
-
-The authors claim PSO is a competitive alternative to GA with superior simplicity.
-This claim is broadly justified for the functions tested, though the benchmark suite
-is limited compared to modern standards (e.g., the CEC 2019 suite referenced in
-Price et al. which the unit spec cites). A significant limitation not discussed in
-the original paper is **velocity explosion** — without careful bounding, particle
-velocities can grow without limit, destabilising the search. This was later addressed
-by Shi and Eberhart (1998) via the inertia weight `ω`, and by Clerc and Kennedy
-(2002) via a constriction factor — both of which should be incorporated in any
-practical PSO implementation for Part 2.
-
----
-
-## Key parameters for Part 2 implementation
-
-| Parameter | Typical value | Notes |
-|---|---|---|
-| Swarm size N | 20–50 | Larger for higher dimensions |
-| Inertia weight ω | 0.4 – 0.9 (linearly decreasing) | Start high (explore), reduce over time |
-| Cognitive coeff. c₁ | 2.0 | Pull toward personal best |
-| Social coeff. c₂ | 2.0 | Pull toward global best |
-| Max velocity | 20% of search range | Prevent velocity explosion |
-| Max iterations | 100–500 | Depends on evaluation cost |
+**Assessment.** The authors' positive conclusions are broadly justified — PSO is genuinely simple to implement and performs well on continuous, gradient-free problems. However, the original validation would not meet current empirical standards. The known weakness is premature convergence under the global topology, where the swarm collapses to a local optimum. For the Part 2 trading bot, PSO is a strong candidate: the fitness function (back-tested return) is non-differentiable, noisy, and multimodal across a 14–21 dimensional search space. A local-best topology or linearly decaying inertia weight variant is preferred to mitigate premature convergence.
 
 ---
 
 ## References
 
-Kennedy, J. and Eberhart, R. (1995) "Particle Swarm Optimization," *Proc. IEEE ICNN*, pp. 1942–1948.
+[1] J. Kennedy and R. Eberhart, "Particle Swarm Optimization," *Proc. IEEE ICNN*, vol. 4, pp. 1942–1948, 1995.
 
-Shi, Y. and Eberhart, R.C. (1998) "A modified particle swarm optimizer," *Proc. IEEE CEC*, pp. 69–73.
+[2] Y. Shi and R. C. Eberhart, "A modified particle swarm optimizer," *Proc. IEEE CEC*, pp. 69–73, 1998.
 
-Clerc, M. and Kennedy, J. (2002) "The particle swarm — explosion, stability, and convergence in a multidimensional complex space," *IEEE Trans. Evolutionary Computation*, vol. 6, pp. 58–73.
+[3] M. Clerc and J. Kennedy, "The particle swarm — explosion, stability, and convergence in a multidimensional complex space," *IEEE Trans. Evol. Comput.*, vol. 6, pp. 58–73, 2002.
+
+[4] J. Kennedy and R. Mendes, "Population structure and particle swarm performance," *Proc. IEEE CEC*, pp. 1671–1676, 2002.
