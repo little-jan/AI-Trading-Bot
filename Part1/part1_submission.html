@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CITS4404 Part 1</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Times New Roman", Times, serif; font-size: 10pt; color: #000; background: #fff; }
+.page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 20mm 18mm 20mm 18mm; }
+.title-block { text-align: center; margin-bottom: 14pt; }
+.title-block h1 { font-size: 16pt; font-weight: bold; line-height: 1.3; margin-bottom: 12pt; }
+.authors { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 24pt; margin-bottom: 8pt; }
+.author { text-align: center; font-size: 9.5pt; line-height: 1.6; }
+.author .name { font-size: 11pt; font-weight: bold; }
+.teaminfo { font-size: 9pt; margin-top: 6pt; }
+.body-columns { column-count: 2; column-gap: 14pt; text-align: justify; hyphens: auto; }
+h2.section { font-size: 10pt; font-weight: bold; text-transform: uppercase; text-align: center; margin: 10pt 0 4pt 0; break-after: avoid; column-span: none; }
+h3.subsection { font-size: 10pt; font-style: italic; font-weight: bold; margin: 8pt 0 3pt 0; break-after: avoid; }
+p { font-size: 10pt; line-height: 1.45; margin-bottom: 5pt; text-indent: 12pt; }
+p.first { text-indent: 0; }
+p.noindent { text-indent: 0; }
+p.equation { text-indent: 0; margin: 4pt 0; text-align: center; font-style: italic; }
+table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 6pt 0; break-inside: avoid; }
+caption { font-size: 8.5pt; font-weight: bold; text-align: center; caption-side: top; margin-bottom: 3pt; text-transform: uppercase; }
+th, td { border: 1px solid #555; padding: 2pt 4pt; text-align: left; vertical-align: top; }
+th { background: #eee; font-weight: bold; }
+.references p { text-indent: 0; padding-left: 14pt; text-indent: -14pt; margin-bottom: 3pt; font-size: 9pt; }
+@media print { body { padding: 0; } .page { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="title-block">
+<h1>CITS4404 Team Project &mdash; Part 1<br>Nature-Inspired Algorithms: Literature Review</h1>
+<div class="authors">
+<div class="author"><span class="name">Jacob Pranoto <br>(24224402)</span></div>
+<div class="author"><span class="name">Janelle Lee <br>(24272501)</span></div>
+<div class="author"><span class="name">Qi Ming Seng <br>(25303739)</span></div>
+<div class="author"><span class="name">Erdenezaya Batnasan <br>(24448191)</span></div>
+</div>
+<p class="teaminfo"><strong>Team Number:</strong> 6 &nbsp;&nbsp;&nbsp; </p>
+</div>
+
+<div class="body-columns">
+
+<h2 class="section">I. Description and Critical Review</h2>
+
+<h3 class="subsection">A. Objectives Description</h3>
+<p class="first">This report reviews four nature-inspired optimisation algorithms that are candidates for the AI trading-bot task in Part 2 of CITS4404. The project specification frames the later optimisation as a search over a continuous, noisy, non-differentiable fitness landscape produced by back-testing a weighted moving-average (WMA) based trading bot on historical Bitcoin price data. Depending on the bot design chosen, the search space spans 14 to 21 dimensions, corresponding to filter weights, window lengths, and EMA smoothing factors.</p>
+<p>We analyse the key mechanisms behind performance differences: variation dynamics in evolutionary algorithms; velocity and topology effects in swarm methods; and convergence guarantees introduced by later theoretical work (Clerc and Kennedy, 2002; Shi and Eberhart, 1998). From this, we identify core limitations relevant to our setting &mdash; particularly premature convergence on multimodal landscapes and sensitivity to parameter initialisation.</p>
+<p>We also outline criteria for algorithm selection in Part 2 and the rationale for empirical comparison. The goal is a clear picture of the exploration&ndash;exploitation trade-offs under a constrained evaluation budget, and practical guidance for tuning each algorithm on the 14&ndash;21 dimensional, noisy fitness landscape of back-tested trading returns.</p>
+
+<h3 class="subsection">B. Scope and Structure</h3>
+<p class="first">Each team member independently reviewed one algorithm from the literature, producing a synopsis covering: the problem addressed, core mechanism, key parameters, experimental validation, and critical assessment. These synopses are compiled in Section II, followed by a joint comparison and conclusion in Sections III and IV identifying which algorithms will be carried forward to Part 2.</p>
+
+<h2 class="section">II. Algorithm Synopses</h2>
+
+<h3 class="subsection">A. Genetic Algorithm &mdash; Jacob Pranoto</h3>
+<p class="first"><em>Problem addressed.</em> Traditional optimisation methods require significant manual design and fail to explore the vast solution spaces of multi-dimensional problems. Methods such as hill climbing cannot escape local peaks on complex, non-linear search surfaces [1].</p>
+<p><em>Why previous attempts failed.</em> Earlier attempts to incorporate natural selection into computation relied on fixed, deterministic procedures that could not adapt to the topology of the search space. They proved ineffective on high-dimensional, non-linear problems because they lacked mechanisms for broad exploration while simultaneously exploiting good solutions [1].</p>
+<p><em>The new idea.</em> GA (Holland, 1992) applies mechanisms inspired by natural selection to a population of candidate solutions. At each generation, fitter individuals are more likely to reproduce; offspring are produced by crossover of parent genes; and random mutation introduces additional variation. A typical GA loop is: initialise a random population, evaluate fitness, select parents, produce offspring via crossover and mutation, and replace the population. This framework established the population-plus-variation template used by many later algorithms [1].</p>
+<p><em>Demonstration and validation.</em> The approach was applied to complex engineering design problems including high-jet engine optimisation with over 100 variables and a search space of up to 10<sup>387</sup> solutions. GA achieved a three-fold performance improvement in days compared to weeks for manual methods. Validation relies primarily on empirical improvement over manual search rather than controlled benchmarking against competing algorithms [1].</p>
+<p><em>Assessment.</em> The paper is historically foundational and the positive conclusions are broadly justified within its context. However, GA&apos;s encoding overhead and representation-specific operators make it less natural for the continuous, real-valued bot-parameter space than PSO or DE. For Part 2, GA serves as a useful baseline to illustrate the cost of encoding-based variation relative to direct real-valued methods.</p>
+
+<table>
+<caption>Table I &mdash; GA Key Parameters for Part 2</caption>
+<thead><tr><th>Parameter</th><th>Typical value</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Population size</td><td>50&ndash;200</td><td>Scale with dimensionality</td></tr>
+<tr><td>Mutation prob. M</td><td>0.01&ndash;0.05</td><td>Higher values increase exploration</td></tr>
+<tr><td>Crossover prob. C</td><td>0.5&ndash;0.9</td><td>Single- or uniform-point</td></tr>
+<tr><td>Max iterations</td><td>200&ndash;500</td><td>Subject to evaluation budget</td></tr>
+</tbody>
+</table>
+
+<h3 class="subsection">B. Differential Evolution &mdash; Janelle Lee</h3>
+<p class="first"><em>Problem addressed.</em> DE was proposed by Storn and Price (1997) to provide a simple, efficient optimiser for continuous real-parameter problems. The specific motivation was that earlier approaches such as Genetic Annealing converged slowly and required heavy parameter tuning, making them impractical for general use [2].</p>
+<p><em>Why previous attempts failed.</em> Storn and Price identified four practical requirements: handle non-differentiable and multimodal cost functions; cope with computation-intensive objectives; be user-friendly through a small set of robust control variables; and converge consistently to global optima across independent trials. Genetic Annealing failed to meet all four criteria because its SA component introduced additional temperature and cooling-rate parameters, making it harder to tune and slower to converge than necessary [2].</p>
+<p><em>The new idea.</em> DE is a self-organising, greedy algorithm. New candidate solutions are produced by differential mutation: a scaled difference between two randomly chosen population vectors is added to a third, followed by a binomial crossover step. If the trial vector achieves a better objective value, it replaces the parent. Because perturbation magnitudes are derived from current population differences, the search step size adapts naturally to the landscape without external control [2].</p>
+<p><em>Demonstration and validation.</em> DE was entered in the First International IEEE Competition on Evolutionary Optimisation, where it was reported as the fastest evolutionary algorithm across TSP problem sets [3], [4]. Storn and Price also ran their own testbed comparisons, and DE was the only algorithm to find all global optima on their standard suite. Results were validated across repeated random trials with best and average results reported per experiment [2].</p>
+<p><em>Assessment.</em> The conclusions are persuasive and well-supported. DE is particularly well suited to Part 2 because it operates natively on real-valued vectors &mdash; matching the continuous parameter space [w<sub>1</sub>, w<sub>2</sub>, w<sub>3</sub>, d<sub>1</sub>, d<sub>2</sub>, d<sub>3</sub>, &#945;] &mdash; and its differential mutation mechanism is effective on multimodal landscapes. Its ease of use makes it a strong primary candidate.</p>
+
+<h3 class="subsection">C. Improved Grey Wolf Optimiser &mdash; QiMing Seng</h3>
+<p class="first"><em>Problem addressed.</em> The standard Grey Wolf Optimiser (GWO) can converge prematurely and struggle to balance exploration and exploitation on complex problems. Hou et al. (2022) introduce IGWO to strengthen search diversity and improve convergence efficiency [5].</p>
+<p><em>Why previous attempts failed.</em> Although GWO is simple to implement, it can exhibit slow convergence, limited solution accuracy, and a tendency to settle at local optima on difficult tasks. Earlier GWO variants addressed individual weaknesses but could not resolve all of them simultaneously, motivating a multi-strategy hybrid approach [5].</p>
+<p><em>The new idea.</em> IGWO combines three modifications to standard GWO: (1) chaotic tent-map population initialisation to improve starting diversity; (2) a nonlinear convergence factor based on a Gaussian distribution to more effectively balance global and local search over time; and (3) a dynamic proportional weighting strategy in the position-update step to accelerate convergence [5].</p>
+<p><em>Demonstration and validation.</em> IGWO was evaluated on 15 international standard benchmark functions against standard GWO, improved variants (MGWO, NGWO, GWO-fuzzy), and PSO. Multiple independent runs were used, with mean performance, standard deviation, and convergence curves reported [5].</p>
+<p><em>Assessment.</em> The benchmark evidence supports the claim that IGWO improves convergence and accuracy over standard GWO. However, the improvements come at the cost of added complexity, and their practical significance on the noisy back-testing landscape remains uncertain. IGWO is therefore a secondary candidate for Part 2: worth testing if PSO or DE show persistent premature convergence, but not the most practical first implementation choice.</p>
+
+<h3 class="subsection">D. Particle Swarm Optimisation &mdash; Erdenezaya Batnasan</h3>
+<p class="first"><em>Problem addressed.</em> Kennedy and Eberhart (1995) introduced PSO to provide a gradient-free optimiser that models social learning, eliminating the representation-specific operators of GA while retaining population-based exploration on continuous problems [6].</p>
+<p><em>Why previous attempts failed.</em> GA imposes heavy design burden through encoding choices and operator tuning. Single-point methods such as gradient descent and hill climbing fail on non-differentiable or multimodal landscapes. No existing method combined gradient-free search with simplicity and a small, fixed parameter set applicable across continuous domains [6].</p>
+<p><em>The new idea.</em> PSO maintains a swarm of N particles, each with a position x and velocity v. At every iteration both are updated by:</p>
+<p class="equation">v(t+1) = &#969;&middot;v(t) + c<sub>1</sub>r<sub>1</sub>(pbest &minus; x(t)) + c<sub>2</sub>r<sub>2</sub>(gbest &minus; x(t))</p>
+<p class="equation">x(t+1) = x(t) + v(t+1)</p>
+<p class="noindent">where pbest is personal best, gbest is swarm best, r<sub>1</sub>, r<sub>2</sub> are random scalars, &#969; is inertia, and c<sub>1</sub>, c<sub>2</sub> are acceleration coefficients. Key extensions include Shi and Eberhart&apos;s (1998) linearly decreasing inertia weight and Clerc and Kennedy&apos;s (2002) constriction factor, which provide convergence guarantees [7], [8]. Kennedy and Mendes (2002) showed that local-best topologies preserve diversity at the cost of speed compared to global-best topology.</p>
+<p><em>Demonstration and validation.</em> The original paper tested PSO on continuous benchmark functions and a neural-network training task against a GA baseline. While the initial evidence was limited, subsequent CEC benchmark studies confirmed PSO&apos;s competitiveness on higher-dimensional, multimodal problems [6].</p>
+<p><em>Assessment.</em> PSO is genuinely simple to implement and performs well on continuous, gradient-free problems. Its known weakness is premature convergence under the global topology. For the Part 2 trading bot &mdash; with a non-differentiable, noisy, multimodal fitness function over 14&ndash;21 dimensions &mdash; a local-best topology or linearly decaying inertia variant is preferred to mitigate premature convergence.</p>
+
+<h2 class="section">III. Comparison and Algorithm Selection</h2>
+
+<h3 class="subsection">A. Why These Algorithms?</h3>
+<p class="first">The four algorithms were selected because all are population-based, gradient-free, and applicable to the continuous real-valued parameter vectors produced by the bot design. They also span two distinct families &mdash; evolutionary (GA, DE) and swarm intelligence (PSO, IGWO) &mdash; enabling a meaningful cross-category comparison in Part 2.</p>
+
+<h3 class="subsection">B. Chronology and Taxonomy</h3>
+<p class="first">The four algorithms span three decades of development. GA (1992) established the foundational evolutionary template. PSO (1995) and DE (1997) emerged as simpler alternatives for continuous-domain optimisation. GWO (2014) and IGWO (2022) represent a later swarm-intelligence lineage adding hierarchical social structure and hybrid mechanisms to improve convergence behaviour.</p>
+
+<table>
+<caption>Table II &mdash; Algorithm Comparison for Part 2</caption>
+<thead><tr><th>Property</th><th>GA</th><th>PSO</th><th>DE</th><th>IGWO</th></tr></thead>
+<tbody>
+<tr><td>Year</td><td>1992</td><td>1995</td><td>1997</td><td>2022</td></tr>
+<tr><td>Metaphor</td><td>Natural selection</td><td>Bird flocking</td><td>Vector differences</td><td>Wolf pack hierarchy</td></tr>
+<tr><td>Mechanism</td><td>Crossover + mutation on encoded strings</td><td>Velocity update toward pbest/gbest</td><td>Differential mutation + crossover on real vectors</td><td>Position update via &#945;/&#946;/&#948; roles + hybrid strategies</td></tr>
+<tr><td>Strength</td><td>Flexible encoding</td><td>Simple; fast on continuous spaces</td><td>Strong on multimodal continuous problems</td><td>Improved diversity; recent enhancements</td></tr>
+<tr><td>Weakness</td><td>Encoding overhead on continuous spaces</td><td>Premature convergence under global topology</td><td>Sensitive to F and CR choices</td><td>Higher implementation complexity</td></tr>
+<tr><td>Part 2 role</td><td>Baseline</td><td>Primary</td><td>Primary</td><td>Secondary</td></tr>
+</tbody>
+</table>
+
+<h3 class="subsection">C. Selection for Part 2</h3>
+<p class="first"><strong>PSO and DE</strong> are selected as the primary algorithms for Part 2. Both operate natively on real-valued continuous vectors, matching the trading-bot parameter space exactly, and both have small, well-understood parameter sets. PSO&apos;s velocity-based updates provide fast convergence, while DE&apos;s differential mutation offers strong diversity maintenance on multimodal landscapes. These mechanisms are complementary, making a direct comparison informative.</p>
+<p><strong>GA</strong> will be implemented as a baseline. Its performance will illustrate the cost or benefit of encoding-based variation compared to direct real-valued methods.</p>
+<p><strong>IGWO</strong> is retained as a secondary candidate to be tested if PSO or DE exhibit persistent premature convergence on the back-tested fitness function. Its added complexity is only justified if simpler methods prove insufficient.</p>
+
+<h2 class="section">IV. Conclusion</h2>
+<p class="first">This report reviewed GA, DE, PSO, and IGWO as candidate algorithms for the CITS4404 trading-bot optimisation task. Each addresses the shared challenge of searching a noisy, gradient-free landscape, but they differ substantially in mechanism, parameter requirements, and alignment with continuous search spaces.</p>
+<p>PSO and DE are the strongest primary candidates for Part 2: they are simple to implement, operate directly in continuous real-valued space, and are well supported by empirical evidence on multimodal problems. GA provides a useful baseline for comparison. IGWO is a promising secondary option should premature convergence be observed. This selection provides a coherent experimental basis for comparing swarm and evolutionary approaches under the shared evaluation function defined by the project specification.</p>
+
+<h2 class="section">References</h2>
+<div class="references">
+<p>[1] J. H. Holland, "Genetic Algorithms," <em>Scientific American</em>, vol. 267, no. 1, pp. 66&ndash;73, 1992.</p>
+<p>[2] R. Storn and K. Price, "Differential Evolution &ndash; A Simple and Efficient Heuristic for Global Optimization over Continuous Spaces," <em>Journal of Global Optimization</em>, vol. 11, no. 4, pp. 341&ndash;359, 1997.</p>
+<p>[3] S. Das, P. N. Suganthan, and C. A. Coello Coello, "Guest Editorial Special Issue on Differential Evolution," <em>IEEE Trans. Evol. Comput.</em>, vol. 15, no. 1, pp. 1&ndash;3, 2011.</p>
+<p>[4] H. Bersini, M. Dorigo, S. Langerman, G. Seront, and L. Gambardella, "Results of the first international contest on evolutionary optimisation (1st ICEO)," in <em>Proc. IEEE Int. Conf. Evolutionary Computation</em>, 1996, pp. 611&ndash;615.</p>
+<p>[5] Y. Hou, H. Gao, Z. Wang, and C. Du, "Improved Grey Wolf Optimization Algorithm and Application," <em>Sensors</em>, vol. 22, no. 10, p. 3810, 2022.</p>
+<p>[6] J. Kennedy and R. Eberhart, "Particle Swarm Optimization," in <em>Proc. IEEE Int. Conf. Neural Networks</em>, 1995, pp. 1942&ndash;1948.</p>
+<p>[7] Y. Shi and R. C. Eberhart, "A modified particle swarm optimizer," in <em>Proc. IEEE Int. Conf. Evolutionary Computation</em>, 1998, pp. 69&ndash;73.</p>
+<p>[8] M. Clerc and J. Kennedy, "The particle swarm&mdash;explosion, stability, and convergence in a multidimensional complex space," <em>IEEE Trans. Evol. Comput.</em>, vol. 6, no. 1, pp. 58&ndash;73, 2002.</p>
+<p>[9] S. Mirjalili, S. M. Mirjalili, and A. Lewis, "Grey Wolf Optimizer," <em>Advances in Engineering Software</em>, vol. 69, pp. 46&ndash;61, 2014.</p>
+<p>[10] A. Qing, "Basics of Differential Evolution," in <em>Evolutionary Learning and Optimization</em>, Springer, 2010, pp. 19&ndash;42.</p>
+</div>
+
+</div>
+</div>
+</body>
+</html>
