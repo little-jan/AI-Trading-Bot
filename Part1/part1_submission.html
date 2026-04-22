@@ -39,7 +39,7 @@ th { background: #eee; font-weight: bold; }
 <div class="author"><span class="name">Qi Ming Seng <br>(25303739)</span></div>
 <div class="author"><span class="name">Erdenezaya Batnasan <br>(24448191)</span></div>
 </div>
-<p class="teaminfo"><strong>Team Number:</strong> 6 &nbsp;&nbsp;&nbsp; </p>
+<p class="teaminfo"><strong>Team Number:</strong> 6 &nbsp;&nbsp;&nbsp; <strong>Word Count:</strong> 1937</p>
 </div>
 
 <div class="body-columns">
@@ -106,6 +106,16 @@ th { background: #eee; font-weight: bold; }
 <h3 class="subsection">B. Chronology and Taxonomy</h3>
 <p class="first">The four algorithms span three decades of development. GA (1992) established the foundational evolutionary template. PSO (1995) and DE (1997) emerged as simpler alternatives for continuous-domain optimisation. GWO (2014) and IGWO (2022) represent a later swarm-intelligence lineage adding hierarchical social structure and hybrid mechanisms to improve convergence behaviour.</p>
 
+<figure style="text-align: center; margin: 8pt 0;">
+<img src="4-algorithms-diagram.png" alt="Taxonomy of four nature-inspired algorithms" style="max-width: 100%; height: auto;">
+<figcaption style="font-size: 8.5pt; margin-top: 4pt;"><strong>Fig. 1.</strong> Taxonomy of the four candidate algorithms reviewed in this report.</figcaption>
+</figure>
+
+<h3 class="subsection">Taxonomy Key Features</h3>
+<p class="first"><strong>Evolutionary Descent:</strong> GA &amp; DE clusters emphasise natural selection methods and vector-based differential mutation.</p>
+<p><strong>Swarm Descent:</strong> PSO &amp; IGWO clusters focus on group behaviour patterns, such as bird flocking and wolf pack hierarchy.</p>
+<p><strong>Chronology:</strong> Reflects the timeline of development from the foundational GA (1992) up to the more recent IGWO (2022).</p>
+
 <table>
 <caption>Table II &mdash; Algorithm Comparison for Part 2</caption>
 <thead><tr><th>Property</th><th>GA</th><th>PSO</th><th>DE</th><th>IGWO</th></tr></thead>
@@ -118,6 +128,17 @@ th { background: #eee; font-weight: bold; }
 <tr><td>Part 2 role</td><td>Baseline</td><td>Primary</td><td>Primary</td><td>Secondary</td></tr>
 </tbody>
 </table>
+
+<figure style="text-align: center; margin: 8pt 0;">
+<img src="performance_heatmap.png" alt="Algorithm performance heatmap" style="max-width: 100%; height: auto;">
+<figcaption style="font-size: 8.5pt; margin-top: 4pt;"><strong>Fig. 2.</strong> Performance heatmap comparing the four candidate algorithms across key criteria.</figcaption>
+</figure>
+
+<h3 class="subsection">Heat Map Insights</h3>
+<p class="first"><strong>DE</strong> excels in Exploration and Robustness to Noise &mdash; two vital aspects for the multimodal and noisy search space of the Bitcoin trading-bot problem.</p>
+<p><strong>PSO</strong> leads in Exploitation and Convergence Speed, and is among the easiest algorithms to tune.</p>
+<p><strong>IGWO</strong> achieves strong Exploration and Exploitation scores, but is harder to tune owing to its increased implementation complexity.</p>
+<p><strong>GA</strong> serves as a benchmark and exhibits decent scores; however, it suffers from poor Convergence Speed in continuous search domains.</p>
 
 <h3 class="subsection">C. Selection for Part 2</h3>
 <p class="first"><strong>PSO and DE</strong> are selected as the primary algorithms for Part 2. Both operate natively on real-valued continuous vectors, matching the trading-bot parameter space exactly, and both have small, well-understood parameter sets. PSO&apos;s velocity-based updates provide fast convergence, while DE&apos;s differential mutation offers strong diversity maintenance on multimodal landscapes. These mechanisms are complementary, making a direct comparison informative.</p>
