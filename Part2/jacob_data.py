@@ -25,6 +25,8 @@ import os
 import sys
 import numpy as np
 import matplotlib.pyplot as plt
+import yfinance as yf
+import pandas as pd
 
 os.makedirs('results', exist_ok=True)
 os.makedirs('data',    exist_ok=True)
@@ -53,9 +55,15 @@ def fetch_yfinance():
         - df.index contains the dates (may have timezone — strip with tz_localize(None))
         - Use df[['Close']] and reset_index()
     """
-    # TODO: implement
-    raise NotImplementedError
-
+    df = yf.download(TICKER, start=START_DATE, end=END_DATE, interval=INTERVAL, auto_adjust=True, progress=False)
+    if df.empty:
+        print("Download Empty: Returning None")
+        return None
+    df.columns = df.columns.droplevel(1)
+    df = df.dropna()
+    df = df[['Close']]
+    df.reset_index()
+    return df
 
 def validate(df):
     """
@@ -65,9 +73,11 @@ def validate(df):
       - price range (min -> max)
       - number of NaN close prices (warn if any)
     """
-    # TODO: implement
-    raise NotImplementedError
-
+    print('DataFrame summary:')
+    print('Rows: ' + str(df.shape[0]))
+    print('DateRange: ' + str(df.index.min().date()) + ' -> ' + str(df.index.max().date()))
+    print('PriceRange: ' + str(df['Close'].min()) + ' -> ' + str(df['Close'].max()))
+    print('NaN Close Prices: ' + str(df['Close'].isna().sum()))
 
 def split_and_save(df):
     """
@@ -81,9 +91,26 @@ def split_and_save(df):
     Print row counts and date ranges for both splits.
     Returns (P_train, P_test, dates_train, dates_test).
     """
-    # TODO: implement
-    raise NotImplementedError
+    train = df[df.index < SPLIT_DATE]
+    test = df[df.index >= SPLIT_DATE]
 
+    print('Training RowCount: ' + str(train.shape[0]))
+    print('Training DateRange: '  + str(train.index.min().date()) + ' -> ' + str(train.index.max().date()))
+    print('Testing RowCount: ' + str(test.shape[0]))
+    print('Testing DateRange: '  + str(test.index.min().date()) + ' -> ' + str(test.index.max().date())) 
+
+    #ensure types are correct
+    P_train = train["Close"].astype(np.float64).to_numpy()
+    P_test = test['Close'].astype(np.float64).to_numpy()
+    dates_train = train.index.strftime('%Y-%m-%d').to_numpy()
+    dates_test = test.index.strftime('%Y-%m-%d').to_numpy()
+
+    #save files
+    np.save('data/train.npy', P_train)
+    np.save('data/test.npy', P_test)
+    np.save('data/train_dates.npy', dates_train)
+    np.save('data/test_dates.npy', dates_test)
+    return P_train, P_test, dates_train, dates_test
 
 def plot_series(P_train, P_test, dates_train, dates_test):
     """
@@ -93,11 +120,33 @@ def plot_series(P_train, P_test, dates_train, dates_test):
 
     Save to results/price_series.png.
     """
-    # TODO: implement
-    raise NotImplementedError
+    #convert strings to dates
+    dates_train = pd.to_datetime(dates_train)
+    dates_test = pd.to_datetime(dates_test)
+    split = pd.to_datetime(SPLIT_DATE)
 
+    fig, axes = plt.subplots(2, 1)
+    #plot linear subplot
+    axes[0].set_title("BTC/USD - Full Series") 
+    axes[0].set_ylabel("USD") 
+    axes[0].plot(dates_train, P_train, color ="blue") 
+    axes[0].plot(dates_test, P_test, color ="orange") 
+    axes[0].axvline(x = split, color = 'r', linestyle = 'dotted', label = 'Split (2020-01-01)')
+    axes[0].legend(loc='upper right', fontsize=6)
+    #plot logarithmic subplot
+    axes[1].set_title("BTC/USD - Log Scale") 
+    axes[1].set_yscale("log")
+    axes[1].set_ylabel("USD (Log)") 
+    axes[1].plot(dates_train, P_train, color = "blue", label = 'Training data') 
+    axes[1].plot(dates_test, P_test, color = "orange", label = 'Testing data')
+    axes[1].axvline(x = split, color = 'r', linestyle = 'dotted')
+    axes[1].legend(loc='upper right', fontsize=6)
 
-if __name__ == '__main__':
+    fig.autofmt_xdate()
+    fig.savefig("Part2/results/price_series.png")
+    plt.close()
+
+if __name__ == '__main__': 
     print("=== Jacob's Data Script ===\n")
 
     print("Step 1: Fetching data ...")
