@@ -75,8 +75,44 @@ class DE:
             Append current best to history
         6. Return best, best_fitness, history
         """
-        # TODO: implement DE
-        raise NotImplementedError
+        lb, ub, n_dim = self.bounds[:, 0], self.bounds[:,1], len(self.bounds)
+        population = self.rng.uniform(lb, ub, size=(self.population_size, n_dim))
+
+        fitness = np.zeros(self.population_size)
+        for i in range(self.population_size):
+            fitness[i] = self.fitness_fn(population[i])
+
+        best_index = np.argmax(fitness)
+        best_theta = population[best_index].copy()
+        best_fitness = fitness[best_index]
+        history = [best_fitness]
+
+        for _ in range(self.max_iter):
+            for i in range(self.population_size):
+                candidates = [indx for indx in range(self.population_size) if indx != i]
+                a, b, c = self.rng.choice(candidates, size=3, replace=False)
+
+                mutant = np.clip(population[a] + self.F*(population[b] - population[c]), lb, ub)
+                j_rand = self.rng.integers(0,n_dim)
+
+                trial = np.zeros(n_dim)
+                for j in range(n_dim):
+                    rndm = self.rng.random()
+                    if rndm < self.CR or j == j_rand:
+                        trial[j] = mutant[j]
+                    else:
+                        trial[j] = population[i][j]
+
+                trial_fitness = self.fitness_fn(trial)
+                if trial_fitness >= fitness[i]:
+                    population[i], fitness[i] = trial, trial_fitness
+
+                    if trial_fitness > best_fitness:
+                        best_fitness, best_theta = trial_fitness, trial.copy()
+
+            history.append(best_fitness)
+        return best_theta, best_fitness, history
+
 
     @property
     def n_evals(self):
