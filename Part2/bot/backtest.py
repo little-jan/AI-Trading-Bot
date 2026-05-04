@@ -13,7 +13,7 @@ Trading rules:
   - Fitness = final USD balance  (higher is better)
 """
 import numpy as np
-from bot.signals import build_signals
+from .signals import build_signals
 
 FEE        = 0.03
 START_CASH = 1000.0
@@ -35,7 +35,33 @@ def backtest(P, signals, start_cash=START_CASH, fee=FEE):
     final_cash : float  — USD balance at end of simulation
     trade_log  : list of (t, action, price, amount) tuples
     """
-    # TODO: implement the trading loop
+
+    cash = start_cash
+    btc = 0.0
+    trade_log = []
+
+    for t in range(len(P)):
+        price = P[t]
+        sig = signals[t]
+
+        if sig == 1 and cash > 0:
+            btc = cash * (1 - fee) / price
+            trade_log.append((t, 'BUY', price, btc))
+            cash = 0.0
+
+        elif sig == -1 and btc > 0:
+            cash = btc * price * (1 - fee)
+            trade_log.append((t, 'SELL', price, cash))
+            btc = 0.0
+
+    if btc > 0:
+        final_price = P[-1]
+        cash = btc * final_price * (1 - fee)
+        trade_log.append((len(P) - 1, 'FORCE_SELL', final_price, cash))
+        btc = 0.0
+
+    return cash, trade_log
+
     #
     # Pseudocode:
     #   cash = start_cash,  btc = 0,  holding = 'cash'
@@ -65,7 +91,11 @@ def fitness(P, theta):
     -------
     float : final USD balance  (higher = better)
     """
-    # TODO: call build_signals then backtest, return final_cash
+
+    signals = build_signals(P, theta)
+    final_cash, trade_log = backtest(P, signals)
+    return final_cash
+
     raise NotImplementedError
 
 
@@ -74,5 +104,9 @@ def buy_and_hold(P, start_cash=START_CASH, fee=FEE):
     Baseline: buy once at P[0], sell once at P[-1].
     Used to benchmark optimised bots against a naive strategy.
     """
-    # TODO: implement
+
+    btc = start_cash * (1 - fee) / P[0]
+    final_cash = btc * P[-1] * (1 - fee)
+    return final_cash
+
     raise NotImplementedError

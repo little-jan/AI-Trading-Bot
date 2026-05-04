@@ -15,7 +15,7 @@ Spec eq.7  composite signal
 Spec eq.6  crossover detection filter  K = [0.5, -0.5]
 """
 import numpy as np
-from bot.filters import wma, sma_kernel, lma_kernel, ema_kernel
+from .filters import wma, sma_kernel, lma_kernel, ema_kernel
 
 # ---------------------------------------------------------------------------
 # Parameter bounds — used by all optimisers (do not change)
@@ -54,7 +54,13 @@ def decode_theta(theta):
         w1, w2, w3, d1, d2, d3, alpha,
         w4, w5, w6, d4, d5, d6, beta
     """
-    # TODO: unpack theta into a dict and return it
+
+    keys = [
+        'w1', 'w2', 'w3', 'd1', 'd2', 'd3', 'alpha',
+        'w4', 'w5', 'w6', 'd4', 'd5', 'd6', 'beta'
+    ]
+    return dict(zip(keys, theta))
+
     raise NotImplementedError
 
 
@@ -71,7 +77,22 @@ def composite_signal(P, w1, w2, w3, d1, d2, d3, alpha):
 
     Returns array same length as P.
     """
-    # TODO: implement
+
+    d1 = int(max(2, np.round(d1)))
+    d2 = int(max(2, np.round(d2)))
+    d3 = int(max(2, np.round(d3)))
+    alpha = np.clip(alpha, 0.01, 0.99)
+
+    total_weight = w1 + w2 + w3
+    if total_weight <= 0:
+        return wma(P, d1, sma_kernel(d1))
+
+    sma_sig = wma(P, d1, sma_kernel(d1))
+    lma_sig = wma(P, d2, lma_kernel(d2))
+    ema_sig = wma(P, d3, ema_kernel(d3, alpha))
+
+    return (w1 * sma_sig + w2 * lma_sig + w3 * ema_sig) / total_weight
+
     raise NotImplementedError
 
 
@@ -90,7 +111,16 @@ def crossover_signals(high, low):
 
     Returns array same length as high/low.
     """
-    # TODO: implement
+
+    D = high - low
+    sign_D = np.sign(D)
+    padded_sign = np.concatenate(([sign_D[0]], sign_D))
+    cross = np.convolve(padded_sign, [0.5, -0.5], mode='valid')
+    signals = np.zeros_like(cross)
+    signals[cross > 0.5] = 1
+    signals[cross < -0.5] = -1
+    return signals
+
     raise NotImplementedError
 
 
@@ -105,5 +135,18 @@ def build_signals(P, theta):
 
     Returns signals array of length len(P).
     """
-    # TODO: implement
+
+    params = decode_theta(theta)
+    high = composite_signal(
+        P,
+        params['w1'], params['w2'], params['w3'],
+        params['d1'], params['d2'], params['d3'], params['alpha']
+    )
+    low = composite_signal(
+        P,
+        params['w4'], params['w5'], params['w6'],
+        params['d4'], params['d5'], params['d6'], params['beta']
+    )
+    return crossover_signals(high, low)
+
     raise NotImplementedError
