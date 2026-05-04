@@ -1,5 +1,5 @@
 """
-Particle Swarm Optimisation (PSO)  (Owner: QiMing)
+Particle Swarm Optimisation (PSO)  (Owner: Qi Ming)
 ====================================================
 Implement canonical PSO — Kennedy & Eberhart (1995).
 
@@ -48,7 +48,7 @@ class PSO:
                  w=0.7, c1=1.5, c2=1.5, seed=None):
         self.fitness_fn  = fitness_fn
         self.bounds      = np.array(bounds, dtype=float)
-        self.n_particles = n_particles
+        self.n_particles = n_particles 
         self.max_iter    = max_iter
         self.w  = w
         self.c1 = c1
@@ -84,7 +84,71 @@ class PSO:
         8. Return global_best, global_best_fit, history
         """
         # TODO: implement PSO
-        raise NotImplementedError
+        # Extract lb ub from self.bounds
+        lb = self.bounds[:, 0]
+        ub = self.bounds[:, 1]
+        # ndims = self.bounds.shape[0]
+        ndims = len(self.bounds)
+
+        # initisalisation
+        # positions
+        positions = self.rng.uniform(lb, ub, size=(self.n_particles, ndims))
+        # velocities
+        velocities = np.zeros_like(positions)
+        
+        # evaluation 
+        # fitness
+        fitness = np.array([self.fitness_fn(x) for x in positions])
+        
+        # personal best
+        p_best_pos = positions.copy()
+        p_best_fit = fitness.copy()
+
+        # global best
+        best_idx = np.argmax(p_best_fit)
+        global_best_pos = p_best_pos[best_idx].copy()
+        global_best_fit = p_best_fit[best_idx]
+
+        # store global_best in history
+        history = [global_best_fit]
+
+        for i in range(self.max_iter):
+            # Draw r1, r2  uniformly in [0,1]  (shape: n_particles x n_dims)
+            r1 = self.rng.uniform(0.0, 1.0, size=(self.n_particles, ndims))
+            r2 = self.rng.uniform(0.0, 1.0, size=(self.n_particles, ndims))
+
+            # Update velocities
+            """
+            Velocity update (each iteration):
+            v = w*v + c1*r1*(pbest - x) + c2*r2*(gbest - x)
+            x = clip(x + v, lb, ub)
+            """
+            velocities = (self.w * velocities) + (self.c1 * r1 * (p_best_pos - positions)) + (self.c2 * r2 * (global_best_pos - positions))
+
+            # Update + clip positions
+            positions = positions + velocities
+            positions = np.clip(positions, lb, ub)
+
+            # Evaluate fitness
+            fitness = np.array([self.fitness_fn(x) for x in positions])
+
+            # update personal bests
+            improved = fitness > p_best_fit
+            p_best_pos[improved] = positions[improved]
+            p_best_fit[improved] = fitness[improved]
+
+            # update global best
+            best_idx = np.argmax(p_best_fit)
+            if p_best_fit[best_idx] > global_best_fit:
+                global_best_fit = p_best_fit[best_idx]
+                global_best_pos = p_best_pos[best_idx].copy()
+
+            # history
+            history.append(global_best_fit)
+
+        # 8) return
+        return global_best_pos, global_best_fit, history
+        
 
     @property
     def n_evals(self):
