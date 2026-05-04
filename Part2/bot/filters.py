@@ -27,7 +27,11 @@ def pad(P, N):
 
     Returns array of length (N-1) + len(P).
     """
-    # TODO: implement mirror-flip padding
+
+    first_points = P[1:N]
+    reflected_points = 2 * P[0] - first_points[::-1]
+    return np.concatenate((reflected_points,P))
+
     raise NotImplementedError
 
 
@@ -39,7 +43,10 @@ def wma(P, N, kernel):
 
     Spec eq.3:  signal = P * K  (convolution)
     """
-    # TODO: convolve padded P with kernel in 'valid' mode
+
+    padded_P = pad(P, N)
+    return np.convolve(padded_P, kernel, 'valid')
+
     raise NotImplementedError
 
 
@@ -52,7 +59,9 @@ def sma_kernel(N):
 
     Returns 1-D numpy array of length N summing to 1.
     """
-    # TODO: implement
+
+    return np.ones(N)/N
+
     raise NotImplementedError
 
 
@@ -66,7 +75,11 @@ def lma_kernel(N):
     k=0 is the most recent point (highest weight).
     Returns 1-D numpy array of length N summing to 1.
     """
-    # TODO: implement
+
+    k = np.arange(N)
+    K = (2 / (N+1))*(1 - k/N)
+    return K
+
     raise NotImplementedError
 
 
@@ -81,5 +94,9 @@ def ema_kernel(N, alpha):
     The truncated window is normalised so weights sum to 1.
     Returns 1-D numpy array of length N.
     """
-    # TODO: implement
+
+    k = np.arange(N)
+    K = alpha * (1 - alpha)**k
+    return K/K.sum()
+
     raise NotImplementedError

@@ -54,9 +54,9 @@ SEED     = 42
 
 # ── Step 1: edit these to try different combinations ─────────────────────────
 PARAM_GRID = {
-    'F':               [0.5, 0.8],   # mutation factor     — try 0.4, 0.6, 0.8, 1.0
+    'F':               [0.4, 0.6],   # mutation factor     — try 0.4, 0.6, 0.8, 1.0
     'CR':              [0.7, 0.9],   # crossover rate      — try 0.5, 0.7, 0.9
-    'population_size': [20, 30],     # population size     — try 20, 30, 50
+    'population_size': [30, 50],     # population size     — try 20, 30, 50
 }
 # ─────────────────────────────────────────────────────────────────────────────
 
