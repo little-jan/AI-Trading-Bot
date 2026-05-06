@@ -175,16 +175,32 @@ def print_summary(results, best, bah):
 
     print("\n=== Best theta — filter weights ===")
     p = decode_theta(best['best_theta'])
-    tw_h = p['w1'] + p['w2'] + p['w3']
-    tw_l = p['w4'] + p['w5'] + p['w6']
-    d1,d2,d3 = int(round(p['d1'])), int(round(p['d2'])), int(round(p['d3']))
-    d4,d5,d6 = int(round(p['d4'])), int(round(p['d5'])), int(round(p['d6']))
-    print(f"  HIGH: SMA({d1}) {p['w1']/tw_h:.2f}  "
-          f"LMA({d2}) {p['w2']/tw_h:.2f}  "
-          f"EMA({d3},a={p['alpha']:.2f}) {p['w3']/tw_h:.2f}")
-    print(f"  LOW:  SMA({d4}) {p['w4']/tw_l:.2f}  "
-          f"LMA({d5}) {p['w5']/tw_l:.2f}  "
-          f"EMA({d6},b={p['beta']:.2f}) {p['w6']/tw_l:.2f}")
+    if 'alpha' in p:
+        # 14-D
+        tw_h = p['w1'] + p['w2'] + p['w3']
+        tw_l = p['w4'] + p['w5'] + p['w6']
+        d1,d2,d3 = int(round(p['d1'])), int(round(p['d2'])), int(round(p['d3']))
+        d4,d5,d6 = int(round(p['d4'])), int(round(p['d5'])), int(round(p['d6']))
+        print(f"  HIGH: SMA({d1}) {p['w1']/tw_h:.2f}  "
+              f"LMA({d2}) {p['w2']/tw_h:.2f}  "
+              f"EMA({d3},a={p['alpha']:.2f}) {p['w3']/tw_h:.2f}")
+        print(f"  LOW:  SMA({d4}) {p['w4']/tw_l:.2f}  "
+              f"LMA({d5}) {p['w5']/tw_l:.2f}  "
+              f"EMA({d6},b={p['beta']:.2f}) {p['w6']/tw_l:.2f}")
+    else:
+        # 20-D
+        tw_h = p['w1'] + p['w2'] + p['w3'] + p['w4']
+        tw_l = p['w5'] + p['w6'] + p['w7'] + p['w8']
+        d1,d2,d3,d4 = int(round(p['d1'])),int(round(p['d2'])),int(round(p['d3'])),int(round(p['d4']))
+        d5,d6,d7,d8 = int(round(p['d5'])),int(round(p['d6'])),int(round(p['d7'])),int(round(p['d8']))
+        print(f"  HIGH: SMA({d1}) {p['w1']/tw_h:.2f}  "
+              f"LMA({d2}) {p['w2']/tw_h:.2f}  "
+              f"EMA({d3},a1={p['alpha1']:.2f}) {p['w3']/tw_h:.2f}  "
+              f"EMA({d4},a2={p['alpha2']:.2f}) {p['w4']/tw_h:.2f}")
+        print(f"  LOW:  SMA({d5}) {p['w5']/tw_l:.2f}  "
+              f"LMA({d6}) {p['w6']/tw_l:.2f}  "
+              f"EMA({d7},b1={p['beta1']:.2f}) {p['w7']/tw_l:.2f}  "
+              f"EMA({d8},b2={p['beta2']:.2f}) {p['w8']/tw_l:.2f}")
     print("\n  -> Copy these findings into your report section on PSO.")
 
 
