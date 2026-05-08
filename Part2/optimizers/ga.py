@@ -70,8 +70,12 @@ class GA:
         -------
         int : index of the winner
         """
-        # TODO: implement tournament selection
-        raise NotImplementedError
+        indices = self.rng.choices(len(fitness), k, replace=False)
+        winner: int
+        for i in indices:
+            if fitness[i] > winner:
+                winner = i
+        return winner
 
     def _crossover(self, parent_a, parent_b):
         """
@@ -92,7 +96,19 @@ class GA:
         child_a, child_b : two new 1-D arrays of length n_dim
         """
         # TODO: implement uniform crossover
-        raise NotImplementedError
+        child_a = []
+        child_b = []
+        if self.rng.random() > self.cx_prob:
+            return parent_a, parent_b
+        else:
+            for j in range(len(parent_a)):
+                if self.rng.random() < 0.5:
+                    child_a[j] = parent_a[j]
+                    child_b[j] = parent_b[j] 
+                else:
+                    child_a[j] = parent_b[j]
+                    child_b[j] = parent_a[j] 
+        return child_a, child_b
 
     def _mutate(self, individual):
         """
@@ -112,8 +128,16 @@ class GA:
         -------
         individual : mutated and clipped array
         """
-        # TODO: implement Gaussian mutation
-        raise NotImplementedError
+        lb = self.bounds[:, 0]
+        ub = self.bounds[:, 1]
+        for j in individual:
+            if self.rng.random() < self.mut_prob:
+                individual[j] += self.rng.normal(0, self.sigma[j])
+            if individual[j] < lb[j]:
+                individual[j] = ub[j]
+            elif individual[j] > ub[j]:
+                individual[j] = ub[j]
+        return individual
 
     def optimise(self):
         """
@@ -161,8 +185,59 @@ class GA:
 
         6. Return best_theta, best_fitness, history
         """
-        # TODO: implement optimise using the steps above
-        raise NotImplementedError
+        lb         = self.bounds[:, 0]
+        ub         = self.bounds[:, 1]
+        n_dim      = self.bounds.shape[0]
+
+        population = self.rng.uniform(lb, ub, size=(self.pop_size, n_dim))
+
+        fitness = [self.fitness_fn(ind) for ind in population]
+
+        #4. Find and record the initial best; append to history
+        curr_best = fitness.index(max[fitness])
+        best_theta = population[curr_best]
+        best_fitness = max(fitness)
+        history = [best_fitness]
+
+        #5. For each generation in range(n_gen):
+        for g in range(self.n_gen):
+           # a. Build next generation (empty list)
+            new_gen = []
+          #  b. Elitism — copy the current best individual directly into next_gen
+            new_gen.append(curr_best)
+            #c. Fill remaining pop_size - 1 slots:
+            for i in range(self.pop_size - 1):
+                parent_a = self.tournament(fitness, k=3)
+                parent_b = self.tournament(fitness, k=3)
+                if parent_a == parent_b:
+                    repeat = True
+                    while repeat:
+                        parent_b = self.tournament(fitness, k=3)
+                        if parent_a != parent_b:
+                            repeat = False
+                child_a, child_b = self._crossover(parent_a, parent_b)
+                self._mutate(child_a)
+                self._mutate(child_b)
+                new_gen.append(child_a)
+                if len(new_gen) < self.n_gen + 1:
+                 new_gen.append(child_b)
+
+            #d. Replace population with next_gen
+            population = new_gen
+           # e. Evaluate fitness for all individuals in new population
+            fitness = [self.fitness_fn(ind) for ind in population]  
+          #  f. Find current best; update best_theta and best_fitness if improved
+            local_best = fitness.index(max[fitness])
+            local_best_theta = population[local_best]
+            local_best_fitness = max(fitness)
+            best_theta = population[curr_best]
+            if local_best_fitness > best_fitness:
+                best_theta = local_best_theta
+                best_fitness = local_best_fitness
+         #   g. Append best_fitness to history
+            history.append(best_fitness)
+
+        return best_theta, best_fitness, history
 
     @property
     def n_evals(self):
