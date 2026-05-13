@@ -46,7 +46,7 @@ from itertools import product
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from optimizers.pso import PSO
-from bot.signals    import BOUNDS, decode_theta
+from bot.signals    import BOUNDS, decode_theta, DIM
 from bot.backtest   import fitness, buy_and_hold
 
 os.makedirs('results', exist_ok=True)
@@ -128,21 +128,21 @@ def plot_convergence(results, bah):
                 label=f"{r['label']}  (${r['best_fitness']:,.0f})")
     ax.axhline(bah, color='grey', linestyle='--', linewidth=1,
                label=f'Buy-and-hold (${bah:,.0f})')
-    ax.set(title='PSO — Convergence Curves (Training Data)',
+    ax.set(title=f'PSO — Convergence Curves (Training Data, {DIM}-D)',
            xlabel='Fitness Evaluations', ylabel='Best Fitness (USD)')
     ax.legend(fontsize=7, loc='lower right')
     ax.grid(alpha=0.3)
     plt.tight_layout()
-    plt.savefig('results/pso_convergence.png', bbox_inches='tight')
+    plt.savefig(f'results/pso_convergence_{DIM}D.png', bbox_inches='tight')
     plt.close()
-    print("\nSaved: results/pso_convergence.png")
+    print(f"\nSaved: results/pso_convergence_{DIM}D.png")
 
 
 # ── Step 6: save results and best theta ─────────────────────────────────────
 def save_results(results):
     ranked = sorted(results, key=lambda x: x['best_fitness'], reverse=True)
 
-    with open('results/pso_results.csv', 'w', newline='') as f:
+    with open(f'results/pso_results_{DIM}D.csv', 'w', newline='') as f:
         writer = csv.writer(f)
         writer.writerow(['rank', 'w', 'c1', 'c2', 'n_particles',
                          'best_fitness_usd', 'n_evals'])
@@ -151,14 +151,36 @@ def save_results(results):
                              r['params']['w'], r['params']['c1'],
                              r['params']['c2'], r['params']['n_particles'],
                              f"{r['best_fitness']:.2f}", r['n_evals']])
-    print("Saved: results/pso_results.csv")
+    print(f"Saved: results/pso_results_{DIM}D.csv")
 
     best = ranked[0]
-    np.save('results/pso_best_theta.npy', best['best_theta'])
-    with open('results/pso_best_fitness.txt', 'w') as f:
+    np.save(f'results/pso_best_theta_{DIM}D.npy', best['best_theta'])
+    with open(f'results/pso_best_fitness_{DIM}D.txt', 'w') as f:
         f.write(f"{best['best_fitness']:.4f}\n")
-    print("Saved: results/pso_best_theta.npy")
+    print(f"Saved: results/pso_best_theta_{DIM}D.npy")
     return best
+
+
+def _print_theta(theta):
+    p   = decode_theta(theta)
+    dim = len(theta)
+    def row(label, w1, w2, w3, d1, d2, d3, alpha):
+        tw = w1 + w2 + w3
+        d1,d2,d3 = int(round(d1)), int(round(d2)), int(round(d3))
+        print(f"  {label}: SMA({d1}) {w1/tw:.2f}  "
+              f"LMA({d2}) {w2/tw:.2f}  "
+              f"EMA({d3},a={alpha:.2f}) {w3/tw:.2f}")
+    if dim == 7:
+        row('HIGH', p['w1'],p['w2'],p['w3'], p['d1'],p['d2'],p['d3'], p['alpha'])
+        print("  (HIGH crossed against raw price P)")
+    elif dim == 14:
+        row('HIGH', p['w1'],p['w2'],p['w3'], p['d1'],p['d2'],p['d3'], p['alpha'])
+        row('LOW ', p['w4'],p['w5'],p['w6'], p['d4'],p['d5'],p['d6'], p['beta'])
+    elif dim == 21:
+        row('HIGH    ', p['w1'],p['w2'],p['w3'], p['d1'],p['d2'],p['d3'], p['alpha'])
+        row('LOW     ', p['w4'],p['w5'],p['w6'], p['d4'],p['d5'],p['d6'], p['beta'])
+        row('SMOOTHER', p['w7'],p['w8'],p['w9'], p['d7'],p['d8'],p['d9'], p['gamma'])
+        print("  (MACD-style: D=HIGH-LOW crossed against SMOOTHER)")
 
 
 def print_summary(results, best, bah):
@@ -174,33 +196,7 @@ def print_summary(results, best, bah):
     print(f"\n  Buy-and-hold: ${bah:,.2f}")
 
     print("\n=== Best theta — filter weights ===")
-    p = decode_theta(best['best_theta'])
-    if 'alpha' in p:
-        # 14-D
-        tw_h = p['w1'] + p['w2'] + p['w3']
-        tw_l = p['w4'] + p['w5'] + p['w6']
-        d1,d2,d3 = int(round(p['d1'])), int(round(p['d2'])), int(round(p['d3']))
-        d4,d5,d6 = int(round(p['d4'])), int(round(p['d5'])), int(round(p['d6']))
-        print(f"  HIGH: SMA({d1}) {p['w1']/tw_h:.2f}  "
-              f"LMA({d2}) {p['w2']/tw_h:.2f}  "
-              f"EMA({d3},a={p['alpha']:.2f}) {p['w3']/tw_h:.2f}")
-        print(f"  LOW:  SMA({d4}) {p['w4']/tw_l:.2f}  "
-              f"LMA({d5}) {p['w5']/tw_l:.2f}  "
-              f"EMA({d6},b={p['beta']:.2f}) {p['w6']/tw_l:.2f}")
-    else:
-        # 20-D
-        tw_h = p['w1'] + p['w2'] + p['w3'] + p['w4']
-        tw_l = p['w5'] + p['w6'] + p['w7'] + p['w8']
-        d1,d2,d3,d4 = int(round(p['d1'])),int(round(p['d2'])),int(round(p['d3'])),int(round(p['d4']))
-        d5,d6,d7,d8 = int(round(p['d5'])),int(round(p['d6'])),int(round(p['d7'])),int(round(p['d8']))
-        print(f"  HIGH: SMA({d1}) {p['w1']/tw_h:.2f}  "
-              f"LMA({d2}) {p['w2']/tw_h:.2f}  "
-              f"EMA({d3},a1={p['alpha1']:.2f}) {p['w3']/tw_h:.2f}  "
-              f"EMA({d4},a2={p['alpha2']:.2f}) {p['w4']/tw_h:.2f}")
-        print(f"  LOW:  SMA({d5}) {p['w5']/tw_l:.2f}  "
-              f"LMA({d6}) {p['w6']/tw_l:.2f}  "
-              f"EMA({d7},b1={p['beta1']:.2f}) {p['w7']/tw_l:.2f}  "
-              f"EMA({d8},b2={p['beta2']:.2f}) {p['w8']/tw_l:.2f}")
+    _print_theta(best['best_theta'])
     print("\n  -> Copy these findings into your report section on PSO.")
 
 
