@@ -126,6 +126,7 @@ def plot_series(P_train, P_test, dates_train, dates_test):
     split = pd.to_datetime(SPLIT_DATE)
 
     fig, axes = plt.subplots(2, 1)
+    # plt.subplots_adjust(hspace=0.25) 
     #plot linear subplot
     axes[0].set_title("BTC/USD - Full Series") 
     axes[0].set_ylabel("USD") 

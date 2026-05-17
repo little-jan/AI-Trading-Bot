@@ -116,7 +116,7 @@ def run_grid(fit_fn):
 
 # ── Step 5: plot convergence curves ─────────────────────────────────────────
 def plot_convergence(results, bah):
-    fig, ax = plt.subplots(figsize=(11, 5))
+    fig, ax = plt.subplots(figsize=(11, 9))
     for r in sorted(results, key=lambda x: x['best_fitness'], reverse=True):
         evals = np.linspace(0, r['n_evals'], len(r['history']))
         ax.plot(evals, r['history'], linewidth=1.5,
@@ -125,7 +125,7 @@ def plot_convergence(results, bah):
                label=f'Buy-and-hold (${bah:,.0f})')
     ax.set(title=f'DE — Convergence Curves (Training Data, {DIM}-D)',
            xlabel='Fitness Evaluations', ylabel='Best Fitness (USD)')
-    ax.legend(fontsize=8, loc='lower right')
+    plt.legend(bbox_to_anchor=(1.00625 , 0.5), loc='center left')
     ax.grid(alpha=0.3)
     plt.tight_layout()
     plt.savefig(f'results/de_convergence_{DIM}D.png', bbox_inches='tight')

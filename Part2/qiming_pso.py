@@ -56,10 +56,10 @@ SEED     = 42
 
 # ── Step 1: edit these to try different combinations ─────────────────────────
 PARAM_GRID = {
-    'w':           [0.5, 0.7],   # inertia weight       — try 0.4, 0.6, 0.7, 0.9
-    'c1':          [1.5, 2.0],   # cognitive coefficient — try 1.0, 1.5, 2.0
-    'c2':          [1.5, 2.0],   # social coefficient    — try 1.0, 1.5, 2.0
-    'n_particles': [20, 30],     # swarm size            — try 20, 30, 50
+    'w':           [0.4, 0.5, 0.7],   # inertia weight       — try 0.4, 0.6, 0.7, 0.9
+    'c1':          [1.5, 2.0],        # cognitive coefficient — try 1.5, 2.0
+    'c2':          [1.5, 2.0],        # social coefficient    — try 1.5, 2.0
+    'n_particles': [20, 30, 50],      # swarm size            — try 20, 30, 50
 }
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -121,7 +121,7 @@ def run_grid(fit_fn):
 
 # ── Step 5: plot convergence curves ─────────────────────────────────────────
 def plot_convergence(results, bah):
-    fig, ax = plt.subplots(figsize=(11, 5))
+    fig, ax = plt.subplots(figsize=(11, 8))
     for r in sorted(results, key=lambda x: x['best_fitness'], reverse=True):
         evals = np.linspace(0, r['n_evals'], len(r['history']))
         ax.plot(evals, r['history'], linewidth=1.5,
@@ -130,7 +130,7 @@ def plot_convergence(results, bah):
                label=f'Buy-and-hold (${bah:,.0f})')
     ax.set(title=f'PSO — Convergence Curves (Training Data, {DIM}-D)',
            xlabel='Fitness Evaluations', ylabel='Best Fitness (USD)')
-    ax.legend(fontsize=7, loc='lower right')
+    plt.legend(bbox_to_anchor=(1.00625 , 0.5), loc='center left')
     ax.grid(alpha=0.3)
     plt.tight_layout()
     plt.savefig(f'results/pso_convergence_{DIM}D.png', bbox_inches='tight')
