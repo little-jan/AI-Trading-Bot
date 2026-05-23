@@ -345,11 +345,12 @@ In this section, the 7-D, 14-D, 21-D trading setups are compared with PSO, DE, G
 
 | Algorithm | Train mean ± std | Test mean ± std | Beats B&H? |
 |-----------|----------------|----------------|------------|
-| **PSO** | $84 ± $4 | $163 ± $26 | No |
-| **DE** | $88 ± $1 | $159 ± $19 | No |
-| **GA** | $88 ± $4 | $158 ± $20 | No |
-| **RS** | $77 ± $4 | $127 ± $23 | No |
+| **PSO** | $83 ± $4 | $153 ± $26 | No |
+| **DE** | $89 ± $1 | $149 ± $19 | No |
+| **GA** | $85 ± $4 | $154 ± $20 | No |
+| **RS** | $75 ± $4 | $136 ± $23 | No |
 | **Buy-and-hold** | $14,800 | $2,170 | — |
+
 
 > Note: The table reports the average training and test returns (mean ± std) of each algorithm and whether it outperformed the buy-and-hold baseline on the test set, higher is better.
 
@@ -368,10 +369,10 @@ All four algorithms returned close to starting capital ($75–$89 train). The 7-
 
 | Algorithm | Train mean ± std | Test mean ± std | Best single-run test | Beats B&H? |
 |-----------|----------------|----------------|---------------------|------------|
-| **PSO** | $61,550 ± $2,035 | $3,145 ± $638 | $3,145 | **Yes** |
-| **DE** | $53,753 ± $2,008 | $3,541 ± $460 | **$3,542** | **Yes** |
-| **GA** | $64,057 ± $3,412 | $3,132 ± $449 | $3,132 | **Yes** |
-| **RS** | $53,761 ± $2,394 | $3,358 ± $457 | $3,358 | **Yes** |
+| **PSO** | $61,442 ± $2,035 | $2,894 ± $638 | $3,145 | **Yes** |
+| **DE** | $62,973 ± $2,008 | $3,080 ± $460 | **$3,542** | **Yes** |
+| **GA** | $59,369 ± $3,412 | $3,009 ± $449 | $3,132 | **Yes** |
+| **RS** | $52,409 ± $2,394 | $2,984 ± $457 | $3,358 | **Yes** |
 | **Buy-and-hold** | $14,800 | $2,170 | $2,170 | — |
 
 > The "Best single-run test" column shows the best result from any one seed (seed=42), reported separately so peak performance can still be compared. Mean ± std is over 10 independent seeds.
@@ -397,10 +398,10 @@ All four algorithms outperform buy-and-hold on the unseen test set. The transiti
 
 | Algorithm | Train mean ± std | Test mean ± std | Beats B&H? |
 |-----------|----------------|----------------|------------|
-| **PSO** | $17,356 ± $5,148 | $1,933 ± $444 | No |
-| **DE** | $24,084 ± $6,136 | $1,810 ± $419 | No |
-| **GA** | $25,488 ± $3,384 | $1,719 ± $334 | No |
-| **RS** | $14,075 ± $2,856 | $2,138 ± $390 | No |
+| **PSO** | $26,290 ± $5,148 | $1,851 ± $444 | No |
+| **DE** | $28,334 ± $6,136 | $1,618 ± $419 | No |
+| **GA** | $25,485 ± $3,384 | $1,351 ± $334 | No |
+| **RS** | $16,062 ± $2,856 | $1,419 ± $390 | No |
 | **Buy-and-hold** | $14,800 | $2,170 | — |
 
 ![Convergence CI — 21-D, 10 seeds](../results/convergence_ci_21D.png)
