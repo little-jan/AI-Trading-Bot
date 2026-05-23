@@ -44,7 +44,7 @@ from itertools import product
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from optimizers.de import DE
-from bot.signals   import BOUNDS, decode_theta, DIM
+from bot.signals   import BOUNDS_7, decode_theta, DIM
 from bot.backtest  import fitness, buy_and_hold
 
 os.makedirs('results', exist_ok=True)
@@ -52,8 +52,8 @@ os.makedirs('results', exist_ok=True)
 MAX_ITER = 100
 SEED     = 42
 # for experiment
-# DIM = 21
-
+DIM = 7
+BOUNDS = BOUNDS_7
 # ── Step 1: edit these to try different combinations ─────────────────────────
 PARAM_GRID = {
     'F':               [0.4, 0.6, 0.8, 1.0],   # mutation factor     — try 0.4, 0.6, 0.8, 1.0

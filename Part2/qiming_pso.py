@@ -54,9 +54,9 @@ os.makedirs('results', exist_ok=True)
 MAX_ITER = 100
 SEED     = 42
 
-# for experiment
+# # for experiment
 # DIM = 21
-
+# BOUNDS = BOUNDS_21
 # ── Step 1: edit these to try different combinations ─────────────────────────
 PARAM_GRID = {
     'w':           [0.4, 0.5, 0.7],   # inertia weight       — try 0.4, 0.6, 0.7, 0.9

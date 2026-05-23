@@ -33,7 +33,8 @@ os.makedirs('results', exist_ok=True)
 N_GEN = 100
 SEED  = 42
 # for experiment
-# DIM = 21
+# DIM = 7
+# BOUNDS = BOUNDS_7
 
 # ── Step 1: edit these to try different combinations ─────────────────────────
 PARAM_GRID = {
