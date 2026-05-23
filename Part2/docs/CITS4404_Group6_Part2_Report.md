@@ -2,16 +2,16 @@
 
 ---
 documentclass: IEEEtran
-classoption: conference
+classoption: conference, onecolumn
 title: "Nature-Inspired Optimisation of a WMA Crossover Trading Bot"
-author:
-  - name: "Jacob Pranoto (24224402) \\quad Janelle Lee (24272501) \\quad Qi Ming Seng (25303739) \\quad Erdenezaya Batnasan (24448191)"
-    affiliation: "Team 6 · CITS4404 · The University of Western Australia · May 2026"
-abstract: |
-  This paper presents the design, implementation, and experimental 
-  evaluation of a nature-inspired trading bot...
+author: |
+  `\begin{tabular}{c} Jacob Pranoto \\ 24224402 \end{tabular} \quad
+  \begin{tabular}{c} Janelle Lee \\ 24272501 \end{tabular} \quad
+  \begin{tabular}{c} Qi Ming Seng \\ 25303739 \end{tabular} \quad
+  \begin{tabular}{c} Erdenezaya Batnasan \\ 24448191 \end{tabular} \\
+  \vspace{0.2cm} \\
+  \textit{Team 6 · CITS4404 · University of Western Australia · May 2026}`{=latex}
 ---
-
 
 > **Abstract** — This paper presents the design, implementation, and experimental evaluation of a nature-inspired trading bot applied to Bitcoin/USD daily price data. The bot uses weighted moving average (WMA) crossover signals whose parameters are tuned by four population-based algorithms: Particle Swarm Optimisation (PSO), Differential Evolution (DE), a Genetic Algorithm (GA), and Random Search (baseline). Three hypothesis space configurations are compared — 7-D, 14-D, and 21-D — revealing a clear expressiveness–searchability trade-off. The 14-D configuration, combining a fast composite HIGH signal and a slow composite LOW signal, achieves the best test generalisation (DE: $3,542 from $1,000 starting capital, versus a $2,170 buy-and-hold baseline). All components are implemented from scratch without external optimisation libraries.
 
@@ -30,20 +30,19 @@ This report documents the design, implementation, and experimental evaluation of
 
 - **Layer 1** — WMA filters (SMA, LMA, EMA) smooth the raw price series
 - **Layer 2** — Composite signal(s) and crossover detection produce BUY/SELL/HOLD decisions
-- **Layer 3** — Population-based optimisers (PSO, DE, GA, Random Search) tune the parameter vector θ
-
-<div style="text-align: center;">
-    <img src="architecture_diagram.png" width="450">
-</div>
+- **Layer 3** — Population-based optimisers (PSO, DE, GA, Random Search) tune the parameter vector $\theta$
+\begin{center}
+\includegraphics[width=0.75\linewidth]{architecture_diagram.png}
+\end{center}
 
 ### The bot workflow follows a four-stage optimisation
 
-1. **Define space** to select either a 7-D, 14-D, or 21-D parameter vector \(\theta\) with bounded weights, windows, and EMA decay terms for fast (**HIGH**) and slow (**LOW**) composite signals.
+1. **Define space** to select either a 7-D, 14-D, or 21-D parameter vector $\theta$ with bounded weights, windows, and EMA decay terms for fast (**HIGH**) and slow (**LOW**) composite signals.
 2. **Back-test** to evaluate each candidate on the **training set only** (2014–2019, 1,932 days): build signals, detect crossovers, simulate BUY/SELL/HOLD decisions, include a 3% transaction fee, and return final USD as fitness.
 3. **Update** to improve candidates using optimisers (PSO, DE, GA) as below, and `random search` is used as a baseline.
 4. **Iterate** — repeat until budget/iteration limits (e.g., max_iter=100, ~3,030 evaluations). In practice, PSO tends to stabilise earlier (~30–40 generations) while DE converges later (~60–80).
 
-The best parameter set \(\theta^*\) from each optimiser is saved in `results/` (e.g., `pso_best_theta.npy`, `de_best_theta.npy`) for final out-of-sample testing on 2020–2022 data.
+The best parameter set $\theta^{*}$ from each optimiser is saved in `results/` (e.g., `pso_best_theta.npy`, `de_best_theta.npy`) for final out-of-sample testing on 2020–2022 data.
 
 <div class="page"/>
 
@@ -93,22 +92,22 @@ Three filter types are implemented as discrete convolutions over a mirror-padded
 
 | Filter | Kernel | Characteristic |
 |--------|--------|---------------|
-| **SMA** | Flat: K = 1/N | Equal weight; maximum smoothing |
-| **LMA** | Linear decay: K ∝ (1 − k/N) | Gradual decay; more responsive than SMA |
-| **EMA** | Exponential: K = α(1−α)^k normalised | Most responsive; controlled by decay α |
+| **SMA** | Flat: $K = \frac{1}{N}$ | Equal weight; maximum smoothing |
+| **LMA** | Linear decay: $K \propto (1 - \frac{k}{N})$ | Gradual decay; more responsive than SMA |
+| **EMA** | Exponential: $K = \alpha(1 - \alpha)^k$ normalised | Most responsive; controlled by decay $\alpha$ |
 
 The SMA uses a boxcar kernel (spec Eq. 2), LMA a triangular kernel (Eq. 4), and EMA an exponential kernel (Eq. 5). Mirror-padding handles edge conditions at the start of the series. By treating all three as convolutions, the bot swaps filter types by changing only the kernel — the convolution step (Eq. 3) is identical for all.
 
 ![WMA Filter Comparison — 4 panels](../results/wma_filter_comparison.png)
-*Figure 2: Four-panel WMA filter comparison (N=20, α=0.3).*
+*Figure 2: Four-panel WMA filter comparison (N=20, $\alpha$=0.3).*
 
->Top-left — kernel weight distributions showing how each filter weighs recent vs old prices. Top-right — step response: EMA reacts fastest to a sudden price jump, SMA slowest. Bottom-left — all three filters on 300 days of BTC data. Bottom-right — effect of EMA decay α.
+>Top-left — kernel weight distributions showing how each filter weighs recent vs old prices. Top-right — step response: EMA reacts fastest to a sudden price jump, SMA slowest. Bottom-left — all three filters on 300 days of BTC data. Bottom-right — effect of EMA decay $\alpha$.
 
 
 ![WMA Filters on first 300 training days](../results/wma_filters.png)
-*Figure 3: SMA, LMA, and EMA (N=20, α=0.3) overlaid on the first 300 days of training data.*
+*Figure 3: SMA, LMA, and EMA (N=20, $\alpha$=0.3) overlaid on the first 300 days of training data.*
 
-> SMA averages the last 20 prices equally, LMA gives more weight to recent prices with a linear decline, and EMA uses exponential decay with α=0.3 so it reacts fastest to new changes. The gap between EMA and SMA widens during sharp price movements.
+> SMA averages the last 20 prices equally, LMA gives more weight to recent prices with a linear decline, and EMA uses exponential decay with $\alpha$=0.3 so it reacts fastest to new changes. The gap between EMA and SMA widens during sharp price movements.
 
 
 ### III-B. Composite Signal and Crossover (Layer 2)
@@ -116,54 +115,52 @@ The SMA uses a boxcar kernel (spec Eq. 2), LMA a triangular kernel (Eq. 4), and 
 Each composite signal mixes all three filter types in a weighted sum. The HIGH (fast) and LOW (slow) signals are:
 
 ```
-HIGH = (w1·SMA(d1) + w2·LMA(d2) + w3·EMA(d3,α)) / (w1+w2+w3)
-LOW  = (w4·SMA(d4) + w5·LMA(d5) + w6·EMA(d6,β)) / (w4+w5+w6)
+HIGH = (w1·SMA(d1) + w2·LMA(d2) + w3·EMA(d3,$\alpha$)) / (w1+w2+w3)
+LOW  = (w4·SMA(d4) + w5·LMA(d5) + w6·EMA(d6,$\beta$)) / (w4+w5+w6)
 ```
 
-A golden cross (HIGH crosses above LOW) triggers a BUY; a death cross triggers a SELL. The sign-change filter from spec Eq. 6 detects these crossovers — producing +1 (buy), −1 (sell), or 0 (hold).
+A golden cross (HIGH crosses above LOW) triggers a BUY; a death cross triggers a SELL. The sign-change filter from spec Eq. 6 detects these crossovers - producing +1 (buy), -1 (sell), or 0 (hold).
 
-**Asymmetric window bounds** prevent degenerate solutions: HIGH windows are constrained to 2–80 days (fast signal); LOW windows to 10–300 days (slow signal). Without this, the optimiser could find θ configurations where HIGH ≈ LOW, producing no meaningful crossovers.
+**Asymmetric window bounds** prevent degenerate solutions: HIGH windows are constrained to 2–80 days (fast signal); LOW windows to 10–300 days (slow signal). Without this, the optimiser could find $\theta$ configurations where HIGH $\approx$ LOW, producing no meaningful crossovers.
 
-<div style="text-align: center;">
-    <img src="sma_crossover_diagram.png" width="400">
-</div>
-
+\begin{center}
+\includegraphics[width=0.70\linewidth]{sma_crossover_diagram.png}
+\end{center}
 *Figure 4: Baseline crossover 7D bot*
 > Filters with SMA(10) and SMA(20). Our bot generalizes this by replacing fixed SMAs with learnable composite signals
 
-<div style="text-align: center;">
-    <img src="bw_complex_trading_logic.png" width="400">
-</div>
-
+\begin{center}
+\includegraphics[width=0.70\linewidth]{bw_complex_trading_logic.png}
+\end{center}
 *Figure 5: 14-D bot architecture*. 
 > Price P feeds into six WMA filters — three per signal. HIGH uses fast windows (2–80d); LOW uses slow windows (10–300d). All nine weights and window sizes are tuned by the optimiser.
 
-<div style="text-align: center;">
-    <img src="flow_diagram_smooth_d.png" width="400">
-</div>
+\begin{center}
+\includegraphics[width=0.70\linewidth]{flow_diagram_smooth_d.png}
+\end{center}
 
 *Figure 6: 21-D MACD-style extension* 
->The difference D = HIGH − LOW is passed through a third composite filter (w7·SMA(d7) + w8·LMA(d8) + w9·EMA(d9)) before crossover detection — analogous to the MACD signal line.*
+>The difference D = HIGH - LOW is passed through a third composite filter (w7·SMA(d7) + w8·LMA(d8) + w9·EMA(d9)) before crossover detection — analogous to the MACD signal line.*
 
 ![Demo bot BUY/SELL markers on training set](../results/demo_trades.png)
-*Figure 7: BUY (green) and SELL (red) signals from a manually set θ — SMA-10 as HIGH vs SMA-40 as LOW. Demonstrates the crossover strategy before optimisation.*
+*Figure 7: BUY (green) and SELL (red) signals from a manually set $\theta$ — SMA-10 as HIGH vs SMA-40 as LOW. Demonstrates the crossover strategy before optimisation.*
 
 ### III-C. Hypothesis Space and Dimensionality
 
 Three configurations were explored, with increasing hypothesis space size:
 
-| Config | θ Dim | Strategy | Parameters |
+| Config | $\theta$ Dim | Strategy | Parameters |
 |--------|-------------|----------|-----------|
-| **7-D** | 7 | HIGH vs raw price P | [w1, w2, w3, d1, d2, d3, α] |
+| **7-D** | 7 | HIGH vs raw price P | [w1, w2, w3, d1, d2, d3, $\alpha$] |
 | **14-D** | 14 | HIGH vs LOW (golden/death cross) | 7-D × 2 signals |
-| **21-D** | 21 | MACD-style: HIGH, LOW, + smoother of (HIGH−LOW) | 7-D × 3 components |
+| **21-D** | 21 | MACD-style: HIGH, LOW, + smoother of (HIGH-LOW) | 7-D × 3 components |
 
 This progression directly reflects the spec's discussion of the trade-off between expressiveness and search space difficulty. The 14-D configuration corresponds to the two-signal generalisation described in spec Section 3 (Eq. 7), while 21-D extends this to the three-component MACD-style architecture.
 
 Trading rules are per the spec: starting capital $1,000 buy/sell entire position 3% fee per transaction, force-sell all remaining BTC at end of series. Fitness = USD balance at the end. Here are the rules:
 
-1. **BUY** signal (+1) while holding cash → buy all BTC at P[t], pay 3% fee: `btc = cash × (1 − 0.03) / P[t]`
-2. **SELL** signal (−1) while holding BTC → sell all BTC for cash, pay 3% fee: `cash = btc × P[t] × (1 − 0.03)`
+1. **BUY** signal (+1) while holding cash → buy all BTC at P[t], pay 3% fee: `btc = cash × (1 - 0.03) / P[t]`
+2. **SELL** signal (-1) while holding BTC → sell all BTC for cash, pay 3% fee: `cash = btc × P[t] × (1 - 0.03)`
 3. **HOLD** (0) → no action
 4. **End of series** → force-sell any remaining BTC at the final price
 
@@ -178,8 +175,8 @@ For a comprehensive comparison, four algorithms were chosen, three of them being
 
 | Algorithm | Category | Key Mechanism | Hyperparameters |
 |-----------|---------|---------------|----------------|
-| **PSO** | Swarm Intelligence | v ← w·v + c1·r1·(pbest−x) + c2·r2·(gbest−x) | inertia w, cognitive c1, social c2, pop size |
-| **DE** | Evolutionary | mutant = a + F(b−c); binomial crossover; greedy selection | mutation factor F, crossover rate CR, pop size |
+| **PSO** | Swarm Intelligence | $v \leftarrow w \cdot v + c_1 \cdot r_1 \cdot (p_{best} - x) + c_2 \cdot r_2 \cdot (g_{best} - x)$ | inertia w, cognitive c1, social c2, pop size |
+| **DE** | Evolutionary | mutant = $a + F(b-c)$; binomial crossover; greedy selection | mutation factor F, crossover rate CR, pop size |
 | **GA** | Evolutionary | Tournament selection, uniform crossover, Gaussian mutation, elitism | pop size, cx_prob, mut_prob |
 | **Random Search** | Baseline | Uniform random sampling | max_evals = 3,030 |
 
@@ -192,11 +189,11 @@ The choice of PSO is motivated by its swarm-based exploration and fast convergen
 In all three dimensions, optimal hyperparameters per algorithm per dimensionality were selected through grid search on training data (SEED=42).
 
 - **DE grid** (36 configs): 
-    - F ∈ {0.4, 0.6, 0.8, 1.0} × CR ∈ {0.5, 0.7, 0.9} × pop ∈ {20, 30, 50}
+    - F $\in$ {0.4, 0.6, 0.8, 1.0} × CR $\in$ {0.5, 0.7, 0.9} × pop $\in$ {20, 30, 50}
 - **PSO grid** (16 configs): 
-    - w ∈ {0.5, 0.7} × c1 ∈ {1.5, 2.0} × c2 ∈ {1.5, 2.0} × n ∈ {20, 30}
+    - w $\in$ {0.5, 0.7} × c1 $\in$ {1.5, 2.0} × c2 $\in$ {1.5, 2.0} × n $\in$ {20, 30}
 - **GA grid** (18 configs): 
-    - pop ∈ {20, 30, 50} × cx_prob ∈ {0.7, 0.9} × mut_prob ∈ {0.05, 0.1, 0.2}
+    - pop $\in$ {20, 30, 50} × cx_prob $\in$ {0.7, 0.9} × mut_prob $\in$ {0.05, 0.1, 0.2}
 
 ### V-A. DE — 36 Configurations
 
@@ -216,22 +213,19 @@ In this section we give a brief summary of the DE grid search results on 7-D, 14
 
 **Table summary:** The top 3 ranked configurations for DE for each dimensionality (7-D, 14-D, 21-D) are tabulated with their mutation factor (F), crossover rate (CR), population size (Pop), training fitness reached and the number of function evaluations used. The best configurations per dimension are in bold and the optimal F and CR values are different for the different problem complexity.
 
-<div style="text-align: center;">
-    <img src="../results/de_convergence_7D.png" width="450">
-</div>
-
+\begin{center}
+\includegraphics[width=0.70\linewidth]{../results/de_convergence_7D.png}
+\end{center}
 *Figure 8: DE convergence for all 36 configurations (7-D). All cluster near the fitness ceiling (~$90).*
 
-<div style="text-align: center;">
-    <img src="../results/de_convergence_14D.png" width="450">
-</div>
-
+\begin{center}
+\includegraphics[width=0.70\linewidth]{../results/de_convergence_14D.png}
+\end{center}
 *Figure 9: DE convergence for all 36 configurations (14-D). Wide spread ($40,000–$66,000) — hyperparameter choice matters significantly in this richer landscape.*
 
-<div style="text-align: center;">
-    <img src="../results/de_convergence_21D.png" width="450">
-</div>
-
+\begin{center}
+\includegraphics[width=0.70\linewidth]{../results/de_convergence_21D.png}
+\end{center}
 *Figure 10: DE convergence for all 36 configurations (21-D). Best fitness ($38,349) is roughly half the 14-D best, confirming the 21-D space is harder to navigate with the same budget.*
 
 <div class="page"/>
@@ -386,7 +380,7 @@ All four algorithms returned close to starting capital ($75–$89 train). The 7-
 *Figure 20: Mean ± std convergence bands over 10 seeds (14-D). Wider bands than 7-D reflect the harder landscape — seed choice meaningfully affects outcome.*
 
 ![Comparison — 14-D](../results/comparison_14D.png)
-*Figure 21: Left — train vs test fitness per algorithm (14-D, best run). Right — generalisation gap (train − test). DE has the smallest relative gap despite not the highest training score.*
+*Figure 21: Left — train vs test fitness per algorithm (14-D, best run). Right — generalisation gap (train - test). DE has the smallest relative gap despite not the highest training score.*
 
 All four algorithms outperform buy-and-hold on the unseen test set. The transition from 7-D to 14-D gives a 700–750× improvement in test fitness. DE generalised most consistently across seeds (std ±$460 test), while GA had higher variance (std ±$449) and higher training scores ($59,369 mean). The best single run (DE seed=42: $3,542) is above the 10-seed mean ($3,080), indicating the fixed seed was a slightly favourable starting point.
 
@@ -411,7 +405,7 @@ Adding the MACD smoother (7 extra parameters) *hurts* performance — test fitne
 ![Test set buy/sell markers — 21-D, all algorithms](../results/test_trades_21D.png)
 *Figure 25: BUY (green) and SELL (red) markers for all four algorithms on the held-out test set (21-D). Higher trade frequency compared to 14-D reflects noisier signals from the under-converged 21-D search — the optimiser could not find clean threshold-crossing parameters within the 3,030-evaluation budget.* 
 
-### VI-D. Filter Weight Analysis (7-D best θ)
+### VI-D. Filter Weight Analysis (7-D best $\theta$)
 
 All algorithms in 7-D independently converged to nearly identical solutions:
 
@@ -504,4 +498,4 @@ Here we evaluate the performance and characteristics of the four optimisation al
 
 [4] A. Tzanetos, I. Fister, and G. Dounias, "A comprehensive database of Nature-Inspired Algorithms," *Data in Brief*, vol. 31, 2020, doi: 10.1016/j.dib.2020.105792.
 
-[5] Jacob Doe, Janelle Smith, QiMing Li, and Erdenezaya Batnasan, "Nature-Inspired Algorithms: Synopses and Comparison," CITS4404 Part 1 Deliverable, The University of Western Australia, April 2026.
+[5] Jacob Pranoto, Janelle Lee, QiMing Seng, and Erdenezaya Batnasan, "Nature-Inspired Algorithms: Synopses and Comparison," CITS4404 Part 1 Deliverable, The University of Western Australia, April 2026.
