@@ -195,8 +195,8 @@ In all three dimensions, optimal hyperparameters per algorithm per dimensionalit
 
 - **DE grid** (36 configs): 
     - F $\in$ {0.4, 0.6, 0.8, 1.0} × CR $\in$ {0.5, 0.7, 0.9} × pop $\in$ {20, 30, 50}
-- **PSO grid** (16 configs): 
-    - w $\in$ {0.5, 0.7} × c1 $\in$ {1.5, 2.0} × c2 $\in$ {1.5, 2.0} × n $\in$ {20, 30}
+- **PSO grid** (36 configs): 
+    - w $\in$ {0.4, 0.5, 0.7} × c1 $\in$ {1.5, 2.0} × c2 $\in$ {1.5, 2.0} × n $\in$ {20, 30, 50}
 - **GA grid** (18 configs): 
     - pop $\in$ {20, 30, 50} × cx_prob $\in$ {0.7, 0.9} × mut_prob $\in$ {0.05, 0.1, 0.2}
 
