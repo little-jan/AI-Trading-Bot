@@ -65,10 +65,9 @@ The final evaluation was performed on the fully held out test set not used for a
 
 The split is chronological: earlier prices are used to train the model and unseen later prices are used to test it. This avoids look-ahead bias and measures the bot’s generalization ability under real trading conditions.
 
-<div style="text-align: center;">
-  <img src="../results/price_series.png" width="400">
-</div>
-
+\begin{center}
+\includegraphics[width=0.60\linewidth]{../results/price_series.png}
+\end{center}
 > *Figure 1: BTC/USD daily closing price (linear and log scale). Blue = training set (2014–2019), orange = test set (2020–2022). Red dotted line marks the train/test split.*
 
 **Buy-and-hold baseline (starting capital $1,000):**
@@ -124,21 +123,20 @@ A golden cross (HIGH crosses above LOW) triggers a BUY; a death cross triggers a
 **Asymmetric window bounds** prevent degenerate solutions: HIGH windows are constrained to 2–80 days (fast signal); LOW windows to 10–300 days (slow signal). Without this, the optimiser could find $\theta$ configurations where HIGH $\approx$ LOW, producing no meaningful crossovers.
 
 \begin{center}
-\includegraphics[width=0.70\linewidth]{sma_crossover_diagram.png}
+\includegraphics[width=0.60\linewidth]{sma_crossover_diagram.png}
 \end{center}
 *Figure 4: Baseline crossover 7D bot*
 > Filters with SMA(10) and SMA(20). Our bot generalizes this by replacing fixed SMAs with learnable composite signals
 
 \begin{center}
-\includegraphics[width=0.70\linewidth]{bw_complex_trading_logic.png}
+\includegraphics[width=0.60\linewidth]{bw_complex_trading_logic.png}
 \end{center}
 *Figure 5: 14-D bot architecture*. 
 > Price P feeds into six WMA filters — three per signal. HIGH uses fast windows (2–80d); LOW uses slow windows (10–300d). All nine weights and window sizes are tuned by the optimiser.
 
 \begin{center}
-\includegraphics[width=0.70\linewidth]{flow_diagram_smooth_d.png}
+\includegraphics[width=0.60\linewidth]{flow_diagram_smooth_d.png}
 \end{center}
-
 *Figure 6: 21-D MACD-style extension* 
 >The difference D = HIGH - LOW is passed through a third composite filter (w7·SMA(d7) + w8·LMA(d8) + w9·EMA(d9)) before crossover detection — analogous to the MACD signal line.*
 
@@ -270,22 +268,19 @@ In this section, PSO performance across 16 hyperparameter configurations in 7-D,
 | | 2 | 0.7 | 2.0 | 1.5 | 30 | $24,526 | 3,030 |
 | | 3 | 0.7 | 2.0 | 1.5 | 20 | $23,180 | 2,020 |
 
-<div style="text-align: center;">
-    <img src="../results/pso_convergence_7D.png" width="450">
-</div>
-
+\begin{center}
+\includegraphics[width=0.70\linewidth]{../results/pso_convergence_7D.png}
+\end{center}
 *Figure 11: PSO convergence for all 16 configurations (7-D). All plateau rapidly — the 7-D optimum is found regardless of settings.*
 
-<div style="text-align: center;">
-    <img src="../results/pso_convergence_14D.png" width="450">
-</div>
-
+\begin{center}
+\includegraphics[width=0.70\linewidth]{../results/pso_convergence_14D.png}
+\end{center}
 *Figure 12: PSO convergence for all 16 configurations (14-D). Stronger social pull (c2=2.0) consistently outperformed weaker settings.*
 
-<div style="text-align: center;">
-    <img src="../results/pso_convergence_21D.png" width="450">
-</div>
-
+\begin{center}
+\includegraphics[width=0.70\linewidth]{../results/pso_convergence_21D.png}
+\end{center}
 *Figure 13: PSO convergence for all 16 configurations (21-D). Lower ceiling and wider variance than 14-D — the larger search space requires more evaluations to converge reliably.*
 
 **Key PSO finding:** Strong social coefficient (c2=2.0) helped across all three dimensions. Best fitness drops sharply from $65,687 (14-D) to $24,531 (21-D) with identical budget, directly demonstrating how search quality degrades as dimensionality increases.
@@ -310,22 +305,21 @@ We conducted an evaluation of a grid of 18 combinations of genetic algorithm (GA
 | 21-D | 2 | 50 | 0.7 | 0.1 | $27,584 | 5,050 |
 | 21-D | 3 | 50 | 0.9 | 0.1 | $27,513 | 5,050 |
 
-<div style="text-align: center;">
-    <img src="../results/ga_convergence_7D.png" width="450">
-</div>
-
+\begin{center}
+\includegraphics[width=0.70\linewidth]{../results/ga_convergence_7D.png}
+\end{center}
 *Figure 14: GA convergence for all 18 configurations (7-D). Higher mutation (0.2) provides more early exploration on the flat landscape.*
 
-<div style="text-align: center;">
-    <img src="../results/ga_convergence_14D.png" width="450">
-</div>
 
+\begin{center}
+\includegraphics[width=0.70\linewidth]{../results/ga_convergence_14D.png}
+\end{center}
 *Figure 15: GA convergence for all 18 configurations (14-D). cx_prob=0.9 and mut_prob=0.1 dominate — high crossover with moderate mutation balances exploration and exploitation.*
 
-<div style="text-align: center;">
-    <img src="../results/ga_convergence_21D.png" width="450">
-</div>
 
+\begin{center}
+\includegraphics[width=0.70\linewidth]{../results/ga_convergence_21D.png}
+\end{center}
 *Figure 16: GA convergence for all 18 configurations (21-D). Larger population (pop=50) dominates all top ranks — with 21 parameters, diversity from a larger gene pool outweighs extra iterations.*
 
 **Key GA finding:** Optimal strategy shifts across dimensions — high mutation (0.2) for 7-D's flat landscape, moderate mutation (0.1) with high crossover (0.9) for 14-D, and larger population (pop=50) plus higher mutation (0.2) for 21-D. This confirms that optimal hyperparameters are landscape-dependent and must be re-tuned per dimensionality.
@@ -352,7 +346,9 @@ In this section, the 7-D, 14-D, 21-D trading setups are compared with PSO, DE, G
 
 > Note: The table reports the average training and test returns (mean ± std) of each algorithm and whether it outperformed the buy-and-hold baseline on the test set, higher is better.
 
-
+```{=latex}
+\newpage
+```
 ![Convergence — 7-D, single seed](../results/convergence_7D.png)
 *Figure 17: Convergence curves for all four algorithms (7-D, single seed). All plateau near $80–$90, far below the buy-and-hold baseline of $14,800.*
 
@@ -387,6 +383,9 @@ All four algorithms outperform buy-and-hold on the unseen test set. The transiti
 ![Test set buy/sell markers — 14-D, all algorithms](../results/test_trades_14D.png)
 *Figure 24: BUY (green) and SELL (red) markers for all four algorithms on the held-out test set (14-D). Compared to 7-D (Figure 23), all algorithms make significantly fewer trades (4–8), avoiding fee erosion and producing positive returns above buy-and-hold.*
 
+```{=latex}
+\newpage
+```
 ### VI-C. 21-D Results (MACD-style smoother) — 10 seeds
 
 | Algorithm | Train mean ± std | Test mean ± std | Beats B&H? |
@@ -448,6 +447,9 @@ As comparison in the table above, the 7-D model performs poorly since it only ha
 
 ---
 
+```{=latex}
+\newpage
+```
 ## VIII. Algorithm Comparison
 
 Here we evaluate the performance and characteristics of the four optimisation algorithms (PSO, DE, GA and Random Search) in all three dimensionalities. We examine their convergence behavior, generalization ability and sensitivity to hyperparameters to identify the most effective algorithm for the trading bot optimization problem.
