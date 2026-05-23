@@ -113,10 +113,12 @@ The SMA uses a boxcar kernel (spec Eq. 2), LMA a triangular kernel (Eq. 4), and 
 
 Each composite signal mixes all three filter types in a weighted sum. The HIGH (fast) and LOW (slow) signals are:
 
-```
-HIGH = (w1·SMA(d1) + w2·LMA(d2) + w3·EMA(d3,$\alpha$)) / (w1+w2+w3)
-LOW  = (w4·SMA(d4) + w5·LMA(d5) + w6·EMA(d6,$\beta$)) / (w4+w5+w6)
-```
+$$
+\begin{aligned}
+\mathrm{HIGH} &= \frac{w_{1}\,\mathrm{SMA}(d_{1}) + w_{2}\,\mathrm{LMA}(d_{2}) + w_{3}\,\mathrm{EMA}(d_{3},\alpha)}{w_{1}+w_{2}+w_{3}}\\[6pt]
+\mathrm{LOW}  &= \frac{w_{4}\,\mathrm{SMA}(d_{4}) + w_{5}\,\mathrm{LMA}(d_{5}) + w_{6}\,\mathrm{EMA}(d_{6},\beta)}{w_{4}+w_{5}+w_{6}}
+\end{aligned}
+$$
 
 A golden cross (HIGH crosses above LOW) triggers a BUY; a death cross triggers a SELL. The sign-change filter from spec Eq. 6 detects these crossovers - producing +1 (buy), -1 (sell), or 0 (hold).
 
