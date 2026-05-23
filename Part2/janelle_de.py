@@ -52,7 +52,7 @@ os.makedirs('results', exist_ok=True)
 MAX_ITER = 100
 SEED     = 42
 # for experiment
-DIM = 21
+# DIM = 21
 
 # ── Step 1: edit these to try different combinations ─────────────────────────
 PARAM_GRID = {

@@ -135,7 +135,9 @@ A golden cross (HIGH crosses above LOW) triggers a BUY; a death cross triggers a
 \end{center}
 *Figure 5: 14-D bot architecture*. 
 > Price P feeds into six WMA filters — three per signal. HIGH uses fast windows (2–80d); LOW uses slow windows (10–300d). All nine weights and window sizes are tuned by the optimiser.
-
+```{=latex}
+\newpage
+```
 \begin{center}
 \includegraphics[width=0.60\linewidth]{flow_diagram_smooth_d.png}
 \end{center}
@@ -169,6 +171,9 @@ Trading rules are per the spec: starting capital $1,000 buy/sell entire position
 
 ---
 
+```{=latex}
+\newpage
+```
 ## IV. Optimisation Algorithms
 
 For a comprehensive comparison, four algorithms were chosen, three of them being population based nature inspired algorithms and one uninformed baseline. Detailed synopses of PSO, DE, and GA — including their origins, novelty, and benchmarked performance against prior work — are provided in the Part 1 deliverable [5]. The selection below is motivated by the requirements of the 14-D continuous real-parameter optimisation problem.
