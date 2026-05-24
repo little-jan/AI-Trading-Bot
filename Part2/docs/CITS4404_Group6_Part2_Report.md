@@ -276,13 +276,13 @@ PSO performance is examined across 16 hyperparameter configurations in 7-D, 14-D
 \begin{center}
 \includegraphics[width=0.70\linewidth]{../results/pso_convergence_21D.png}
 \end{center}
-*Figure 13: PSO convergence for all 16 configurations (21-D). Lower ceiling and wider variance than 14-D — the larger search space requires more evaluations to converge reliably.*
+*Figure 13: PSO convergence for all 16 configurations (21-D). Lower ceiling and wider variance than 14-D - the larger search space requires more evaluations to converge reliably.*
 
-**Key PSO finding:** Strong social coefficient (c2=2.0) helped across all three dimensions. Best fitness drops sharply from 65,687(14−D) to 24,531 (21-D) with identical budget, demonstrating how search quality degrades as dimensionality increases.
+**Key PSO finding:** Strong social coefficient (c2=2.0) helped across all three dimensions. Best fitness drops sharply from 65,687 (14-D) to 24,531 (21-D) with identical budget, demonstrating how search quality degrades as dimensionality increases.
 
 ---
 
-### V-C. GA — 18 Configurations
+### V-C. GA - 18 Configurations
 
 We conducted an evaluation of a grid of 18 combinations of genetic algorithm (GA) hyperparameters to understand the effect of population size, crossover probability, and mutation probability on the optimisation performance over 7-D, 14-D, and 21-D parameterisations. Each configuration was run to a fixed evaluation budget: results compared based on final training fitness and convergence behaviour to determine robust settings per dimensionality.
 
@@ -465,14 +465,14 @@ The performance and characteristics of the four optimisation algorithms (PSO, DE
 - **DE** generalised best in the most important configuration (14-D), achieving the highest test fitness ($3,542) with only 4 trades. Its steady exploitation via conservative mutation (F=0.8, CR=0.9) avoids overfitting the training landscape.
 - **GA** trains best in 14-D ($64,057 training) but generalises slightly worse (8 trades vs 4 for DE), incurring higher fee cost on the test set.
 - **PSO** generalised best in 21-D ($1,851), suggesting its swarm dynamics handle larger spaces better than DE's population diversity in this setting.
-- **Random** Search is competitive in 14-D (3,358) but degrades worse in 21−D (1,419), confirming that directed search becomes progressively more valuable as dimensionality increases.
+- **Random** Search is competitive in 14-D (3,358) but degrades worse in 21-D (1,419), confirming that directed search becomes progressively more valuable as dimensionality increases.
 - All population-based algorithms beat Random Search in 14-D, validating that nature-inspired search extracts more signal from the fitness landscape than pure random sampling.
 
 ---
 
 ## IX. Conclusions
 
-1. 7-D is not enough to build a workable trading strategy. Single-signal crossover vs. raw price negligible return (75−89 training,136-154 test). All algorithms found the same degenerate SMA-dominated solution independently, confirming the landscape is trivial.
+1. 7-D is not enough to build a workable trading strategy. Single-signal crossover vs. raw price negligible return (75-89 training,136-154 test). All algorithms found the same degenerate SMA-dominated solution independently, confirming the landscape is trivial.
 
 2. The minimum viable and optimal dimensionality of this evaluation budget is 14-D. The HIGH/LOW two-signal crossover gives a test fitness 700-750x better than 7-D, and all four algorithms beat buy-and-hold on the held-out test set, with DE having the best generalisation ($3,542).
 
