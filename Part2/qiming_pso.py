@@ -59,10 +59,10 @@ SEED     = 42
 # BOUNDS = BOUNDS_21
 # ── Step 1: edit these to try different combinations ─────────────────────────
 PARAM_GRID = {
-    'w':           [0.4, 0.5, 0.7],   # inertia weight       — try 0.4, 0.6, 0.7, 0.9
-    'c1':          [1.5, 2.0],        # cognitive coefficient — try 1.5, 2.0
-    'c2':          [1.5, 2.0],        # social coefficient    — try 1.5, 2.0
-    'n_particles': [20, 30, 50],      # swarm size            — try 20, 30, 50
+    'w':           [0.5, 0.7],   # inertia weight       — try 0.4, 0.6, 0.7, 0.9
+    'c1':          [1.5, 2.0],   # cognitive coefficient — try 1.0, 1.5, 2.0
+    'c2':          [1.5, 2.0],   # social coefficient    — try 1.0, 1.5, 2.0
+    'n_particles': [20, 30],     # swarm size            — try 20, 30, 50
 }
 # ─────────────────────────────────────────────────────────────────────────────
 
