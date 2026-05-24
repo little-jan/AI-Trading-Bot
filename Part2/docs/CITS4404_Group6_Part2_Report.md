@@ -38,7 +38,7 @@ This report documents the design, implementation, and experimental evaluation of
 ### The bot workflow follows a four-stage optimisation
 
 1. **Define space** to select either a 7-D, 14-D, or 21-D parameter vector $\theta$ with bounded weights, windows, and EMA decay terms for fast (**HIGH**) and slow (**LOW**) composite signals.
-2. **Back-test** to evaluate each candidate on the **training set only** (2014–2019, 1,932 days): build signals, detect crossovers, simulate BUY/SELL/HOLD decisions, include a 3% transaction fee, and return final USD as fitness.
+2. **Back-test** to evaluate each candidate on **training set only** (2014–2019, 1,932 days): build signals, detect crossovers, simulate BUY/SELL/HOLD decisions, include a 3% transaction fee, and return final USD as fitness.
 3. **Update** to improve candidates using optimisers (PSO, DE, GA) as below, and `random search` is used as a baseline.
 4. **Iterate** — repeat until budget/iteration limits (e.g., max_iter=100, ~3,030 evaluations). In practice, PSO tends to stabilise earlier (~30–40 generations) while DE converges later (~60–80).
 
@@ -61,9 +61,9 @@ Bitcoin/USD daily closing prices were sourced via Yahoo Finance (`yfinance`).
 
 </div>
 
-The final evaluation was performed on the fully held out test set not used for any of the hyperparameter tuning or other development. The 2020-01-01 split covers a full bull-bear-bull cycle in the test window (COVID crash, 2021 all-time high, 2022 bear market), which offers a strong out-of-sample assessment.
+The final evaluation was performed on the test set explicitly excluded for any hyperparameter tuning/other development. The 2020-01-01 split covers a full bull-bear-bull cycle in the test window (COVID crash, 2021 all-time high, 2022 bear market), offering a strong out-of-sample assessment.
 
-The split is chronological: earlier prices are used to train the model and unseen later prices are used to test it. This avoids look-ahead bias and measures the bot’s generalization ability under real trading conditions.
+The split is chronological: earlier prices are used to train the model, and unseen later prices are used to test it. This avoids look-ahead bias and measures the bot’s generalisation ability under real trading conditions.
 
 \begin{center}
 \includegraphics[width=0.60\linewidth]{../results/price_series.png}
@@ -72,7 +72,7 @@ The split is chronological: earlier prices are used to train the model and unsee
 
 **Buy-and-hold baseline (starting capital $1,000):**
 
-This baseline assumes the trader simply buys Bitcoin at the start of each period and holds it until the end, with no active trading decisions. It provides a simple reference point for judging whether the bot’s strategy can outperform a passive long-term investment.
+This baseline assumes the trader buys Bitcoin at the start of each period and holds it until the end, with no active trading decisions. It provides a simple reference point for judging whether the bot’s strategy can outperform a passive long-term investment.
 
 | Set | Final USD |
 |-----|-----------|
@@ -157,9 +157,9 @@ Three configurations were explored, with increasing hypothesis space size:
 | **14-D** | 14 | HIGH vs LOW (golden/death cross) | 7-D × 2 signals |
 | **21-D** | 21 | MACD-style: HIGH, LOW, + smoother of (HIGH-LOW) | 7-D × 3 components |
 
-This progression directly reflects the spec's discussion of the trade-off between expressiveness and search space difficulty. The 14-D configuration corresponds to the two-signal generalisation described in spec Section 3 (Eq. 7), while 21-D extends this to the three-component MACD-style architecture.
+This progression reflects the project specification's discussion of the trade-off between expressiveness and search space difficulty. The 14-D configuration corresponds to the two-signal generalisation described in spec Section 3 (Eq. 7), while 21-D extends this to the three-component MACD-style architecture.
 
-Trading rules are per the spec: starting capital $1,000 buy/sell entire position 3% fee per transaction, force-sell all remaining BTC at end of series. Fitness = USD balance at the end. Here are the rules:
+Trading rules are per the project specification, with Fitness = USD balance at the end:
 
 1. **BUY** signal (+1) while holding cash → buy all BTC at P[t], pay 3% fee: `btc = cash × (1 - 0.03) / P[t]`
 2. **SELL** signal (-1) while holding BTC → sell all BTC for cash, pay 3% fee: `cash = btc × P[t] × (1 - 0.03)`
@@ -176,7 +176,9 @@ Trading rules are per the spec: starting capital $1,000 buy/sell entire position
 ```
 ## IV. Optimisation Algorithms
 
-For a comprehensive comparison, four algorithms were chosen, three of them being population based nature inspired algorithms and one uninformed baseline. Detailed synopses of PSO, DE, and GA — including their origins, novelty, and benchmarked performance against prior work — are provided in the Part 1 deliverable [5]. The selection below is motivated by the requirements of the 14-D continuous real-parameter optimisation problem.
+The details regarding the chosen optimisation algorithms can be found in the Part 1 deliverable [5], as well as the provided video.
+
+The selection below is motivated by the requirements of the 14-D continuous real-parameter optimisation problem.
 
 | Algorithm | Category | Key Mechanism | Hyperparameters |
 |-----------|---------|---------------|----------------|
@@ -202,7 +204,7 @@ In all three dimensions, optimal hyperparameters per algorithm per dimensionalit
 
 ### V-A. DE — 36 Configurations
 
-In this section we give a brief summary of the DE grid search results on 7-D, 14-D and 21-D. It demonstrates the effect of different combinations of mutation factor, crossover rate, and population size on the training fitness and convergence with the fixed evaluation budget.
+We will briefly discuss the results of DE grid search on 7-D, 14-D, and 21-D, which demonstrate the effect of different combinations of mutation factor, crossover rate, and population size on the training fitness, as well as convergence with the fixed evaluation budget.
 
 
 **Top results (combined):**
@@ -248,7 +250,7 @@ In this section we give a brief summary of the DE grid search results on 7-D, 14
 
 - **14-D** exhibits healthy convergence: lines diverge early (indicating different exploration paths) and then gradually plateau as the population converges. The large vertical spread ($40K-$66K) confirms that hyperparameter choice really matters - F=0.4 with CR=0.9 always leads the pack.
 
-- **21-D** curves are still increasing at the 3,000-evaluation limit, meaning the budget is exhausted before convergence. But even when DE has no more evaluations left the best configurations continue to improve. This gives the direct visual proof that 3,030 evaluations are not enough for 21-D, which explains the degradation of 21-D test performance even with the richer hypothesis space.
+- **21-D** curves are still increasing at the 3,000-evaluation limit, meaning the budget is exhausted before convergence. But even when DE has no more evaluations left, the best configurations continue to improve. This gives the direct visual proof that 3,030 evaluations are not enough for 21-D, which explains the degradation of 21-D test performance even with the richer hypothesis space.
 
 **Key DE finding:** CR preference reverses across dimensions – CR=0.5 dominated in 7-D (flat landscape prefers to keep existing genes) but CR=0.9 dominated in 14-D and 21-D (richer landscapes benefit more from gene mixing from the mutant). For 14-D, low F (0.4) was best. For 21-D, F=0.6 was best, implying that slightly more exploratory mutation helps in the larger space.
 
@@ -256,8 +258,7 @@ In this section we give a brief summary of the DE grid search results on 7-D, 14
 
 ### V-B. PSO — 16 Configurations
 
-In this section, PSO performance across 16 hyperparameter configurations in 7-D, 14-D, and 21-D, highlighting top-ranked settings, convergence behavior, and how solution quality changes with dimensionality under a fixed evaluation budget. As results of PSO (Particle Swarm Optimization) in 3 dimensions (7-D,
-14-D, 21-D) showing:
+PSO performance is examined across 16 hyperparameter configurations in 7-D, 14-D, and 21-D, highlighting top-ranked settings, convergence behaviour, and how solution quality changes with dimensionality under a fixed evaluation budget. As a result of PSO (Particle Swarm Optimisation) in 3 dimensions (7-D, 14-D, 21-D) showing:
 
 . Configurations ranked 1-3 with hyperparameters (w, c1, c2, n)
 . Fitness values of the train (the goal to optimize)
@@ -290,13 +291,13 @@ In this section, PSO performance across 16 hyperparameter configurations in 7-D,
 \end{center}
 *Figure 13: PSO convergence for all 16 configurations (21-D). Lower ceiling and wider variance than 14-D — the larger search space requires more evaluations to converge reliably.*
 
-**Key PSO finding:** Strong social coefficient (c2=2.0) helped across all three dimensions. Best fitness drops sharply from $65,687 (14-D) to $24,531 (21-D) with identical budget, directly demonstrating how search quality degrades as dimensionality increases.
+**Key PSO finding:** Strong social coefficient (c2=2.0) helped across all three dimensions. Best fitness drops sharply from 65,687(14−D) to 24,531 (21-D) with identical budget, demonstrating how search quality degrades as dimensionality increases.
 
 ---
 
 ### V-C. GA — 18 Configurations
 
-We conducted an evaluation of a grid of 18 combinations of genetic algorithm (GA) hyperparameters to understand the effect of population size, crossover probability, and mutation probability on the optimization performance over 7-, 14-, and 21-dimensional parameterizations. Each configuration was run to a fixed evaluation budget and results were compared based on final training fitness and convergence behaviour to determine robust settings per dimensionality.
+We conducted an evaluation of a grid of 18 combinations of genetic algorithm (GA) hyperparameters to understand the effect of population size, crossover probability, and mutation probability on the optimisation performance over 7-D, 14-D, and 21-D parameterisations. Each configuration was run to a fixed evaluation budget: results compared based on final training fitness and convergence behaviour to determine robust settings per dimensionality.
 
 **Top GA results across dimensions:**
 
@@ -339,7 +340,7 @@ We conducted an evaluation of a grid of 18 combinations of genetic algorithm (GA
 
 ## VI. Results
 
-In this section, the 7-D, 14-D, 21-D trading setups are compared with PSO, DE, GA and random search. It shows training and test performance, convergence trends and effect of increasing dimension on optimisation difficulty and generalisation.
+7-D, 14-D, 21-D trading setups are compared with PSO, DE, GA and random search. It shows training and test performance, convergence trends and effect of increasing dimension on optimisation difficulty and generalisation.
 
 ### VI-A. 7-D Results (HIGH vs raw price) — 10 seeds
 
@@ -363,7 +364,7 @@ In this section, the 7-D, 14-D, 21-D trading setups are compared with PSO, DE, G
 ![Convergence CI — 7-D, 10 seeds](../results/convergence_ci_7D.png)
 *Figure 18: Mean ± std convergence bands over 10 seeds (7-D). Narrow bands confirm all algorithms consistently find the same degenerate solution regardless of starting point — the 7-D landscape has a single trivial optimum.*
 
-All four algorithms returned close to starting capital ($75–$89 train). The 7-D single-signal bot makes 41-47 trades with compounding 3% fees that can destroy capital. The narrow standard deviations confirm that this is a reproducible failure—all algorithms independently found the same degenerate SMA-dominated solution..
+All four algorithms returned close to starting capital (75–89 train). The 7-D single-signal bot makes 41-47 trades with compounding 3% fees that can destroy capital. The narrow standard deviations confirm that this is a reproducible failure—all algorithms independently found the same degenerate SMA-dominated solution.
 
 ### VI-B. 14-D Results (HIGH vs LOW crossover) — 10 seeds
 
@@ -407,7 +408,7 @@ All four algorithms outperform buy-and-hold on the unseen test set. The transiti
 ![Convergence CI — 21-D, 10 seeds](../results/convergence_ci_21D.png)
 *Figure 22: Mean ± std convergence bands over 10 seeds (21-D). Wide bands and lower fitness values compared to 14-D — the 21-D search space is too large for a 3,030-evaluation budget.*
 
-Adding the MACD smoother (7 extra parameters) *hurts* performance — test fitness falls ~47% relative to 14-D and no algorithms beat buy-and-hold. Large standard deviations (±$3,000–$6,000) indicate the 3,030-evaluation budget is not enough for a reliable search of 21-D.
+Adding the MACD smoother (7 extra parameters) hurts performance — test fitness falls ~47% relative to 14-D; no algorithms beating buy-and-hold. Large standard deviations (±3,000–6,000) indicate 3,030-evaluation budget is not enough for a reliable search of 21-D.
 
 ![Test set buy/sell markers — 21-D, all algorithms](../results/test_trades_21D.png)
 *Figure 25: BUY (green) and SELL (red) markers for all four algorithms on the held-out test set (21-D). Higher trade frequency compared to 14-D reflects noisier signals from the under-converged 21-D search — the optimiser could not find clean threshold-crossing parameters within the 3,030-evaluation budget.* 
@@ -430,7 +431,7 @@ EMA weight went to ~0% for all algorithms. SMA dominated (~75%) with long window
 
 ## VII. Dimensionality Analysis
 
-This section compares the 7-D, 14-D and 21-D versions of the trading bot to illustrate how increasing feature complexity affects optimisation and test performance. It identifies the trade-off between expressiveness and searchability, and shows that 14-D provides the best balance for this budget.
+7-D, 14-D and 21-D versions of the trading bot are compared to illustrate how increasing feature complexity affects optimisation and test performance. It identifies the trade-off between expressiveness and searchability, showing that 14-D provides the best balance for this budget.
 
 The three-DIM comparison directly addresses the main experimental question of the trade-off between the expressiveness of the hypothesis space and the difficulty of search:
 
@@ -442,13 +443,13 @@ The three-DIM comparison directly addresses the main experimental question of th
 
 *(All values are mean ± std over 10 independent seeds. The mean captures the typical outcome across repeated runs, while the standard deviation indicates how stable each algorithm was under the same evaluation budget and random initialisation conditions.)*
 
-As comparison in the table above, the 7-D model performs poorly since it only has a simple HIGH vs raw price signal, hence the strategies remain weak and none of the algorithms outperform buy-and-hold. The 14-D model is the best setting, since the addition of the LOW signal gives the bot a much clearer trading contrast, making the strategy more expressive without making the search too difficult. All four algorithms outperform buy-and-hold on the test set. The 21-D model includes MACD smoothing, but the additional parameters make optimisation more difficult for the same evaluation budget, so performance drops again and the advantage over buy-and-hold disappears.
+The 7-D model performs poorly since it only has a simple HIGH vs raw price signal, the strategies remain weak, and none of the algorithms outperforms buy-and-hold. The 14-D model is the best setting - the addition of the LOW signal gives the bot a much clearer trading contrast, making the strategy more expressive without making the search too difficult. All four algorithms outperform buy-and-hold on the test set. The 21-D model includes MACD smoothing, but additional parameters make optimisation more difficult for the same evaluation budget, so performance drops again, ridding the advantage over buy-and-hold.
 
 ![Test set buy/sell markers — 7-D, all algorithms](../results/test_trades_7D.png)
 *Figure 23: BUY (green) and SELL (red) markers for all four algorithms on the held-out test set (7-D). The high trade frequency (41–47 trades) confirms the strategy over-trades and incurs excessive fees.*
 
-- **7-D → 14-D:** The LOW signal is not additive — it is *structurally necessary*. Without it, the bot has no meaningful contrast signal and over-trades.
-- **14-D → 21-D:** The MACD smoother introduces 7 more parameters, but the same 3,030-evaluation budget cannot search the larger space. More expressiveness without more budget degrades performance.
+- **7-D → 14-D**: The LOW signal is not additive — it is structurally necessary. Without it, the bot has no meaningful contrast signal and over-trades.
+- **14-D → 21-D**: The MACD smoother introduces 7 more parameters, but the same 3,030-evaluation budget cannot search the larger space. More expressiveness without more budget degrades performance.
 - **14-D is the sweet spot** for this budget, balancing model richness with searchability.
 
 <div class="page"/>
@@ -460,7 +461,7 @@ As comparison in the table above, the 7-D model performs poorly since it only ha
 ```
 ## VIII. Algorithm Comparison
 
-Here we evaluate the performance and characteristics of the four optimisation algorithms (PSO, DE, GA and Random Search) in all three dimensionalities. We examine their convergence behavior, generalization ability and sensitivity to hyperparameters to identify the most effective algorithm for the trading bot optimization problem.
+The performance and characteristics of the four optimisation algorithms (PSO, DE, GA and Random Search) in all three dimensions are evaluated, examining their convergence behaviour, generalisation ability and sensitivity to hyperparameters to identify the most effective algorithm for the trading bot optimisation problem.
 
 | Property | PSO | DE | GA | Random Search |
 |---------|-----|----|----|--------------|
@@ -475,26 +476,26 @@ Here we evaluate the performance and characteristics of the four optimisation al
 
 #### Key observations:
 - **DE** generalised best in the most important configuration (14-D), achieving the highest test fitness ($3,542) with only 4 trades. Its steady exploitation via conservative mutation (F=0.8, CR=0.9) avoids overfitting the training landscape.
-- **GA** trains best in 14-D ($64,057 training) but generalised slightly less well (8 trades vs 4 for DE), incurring higher fee cost on the test set.
+- **GA** trains best in 14-D ($64,057 training) but generalises slightly less well (8 trades vs 4 for DE), incurring higher fee cost on the test set.
 - **PSO** generalised best in 21-D ($1,851), suggesting its swarm dynamics handle larger spaces better than DE's population diversity in this setting.
-- **Random Search** is competitive in 14-D ($3,358) but degrades worst in 21-D ($1,419), confirming that directed search becomes progressively more valuable as dimensionality increases.
+- **Random** Search is competitive in 14-D (3,358) but degrades worse in 21−D (1,419), confirming that directed search becomes progressively more valuable as dimensionality increases.
 - All population-based algorithms beat Random Search in 14-D, validating that nature-inspired search extracts more signal from the fitness landscape than pure random sampling.
 
 ---
 
 ## IX. Conclusions
 
-1. 7-D is not enough to build a workable trading strategy. Single-signal crossover vs. raw price negligible return ($75-89 training, $136-154 test). All algorithms found the same degenerate SMA-dominated solution independently, confirming the landscape is trivial.
+1. 7-D is not enough to build a workable trading strategy. Single-signal crossover vs. raw price negligible return (75−89 training,136-154 test). All algorithms found the same degenerate SMA-dominated solution independently, confirming the landscape is trivial.
 
-2. The minimum viable and optimal dimensionality of this evaluation budget is 14-D. The HIGH/LOW two-signal crossover gives a test fitness 700-750x better than 7-D and all four algorithms beat buy-and-hold on the held-out test set, with DE having the best generalisation ($3,542).
+2. The minimum viable and optimal dimensionality of this evaluation budget is 14-D. The HIGH/LOW two-signal crossover gives a test fitness 700-750x better than 7-D, and all four algorithms beat buy-and-hold on the held-out test set, with DE having the best generalisation ($3,542).
 
-3. 21-D hurts performance adding 7 parameters for the MACD smoother reduces test fitness by ~47% vs. 14-D. The 3,030-evaluation budget is too thin, leading to high variance and failure to beat buy-and-hold. Raising the budget proportionally (e.g., 3× for 21-D) would likely recover performance.
+3. 21-D hurts performance: adding 7 parameters for the MACD smoother reduces test fitness by ~47%. The 3,030-evaluation budget is too thin, leading to high variance and failure to beat buy-and-hold. Raising the budget proportionally (e.g., 3× for 21-D) would likely improve performance.
 
-4. In general, DE performs best overall, with the highest test fitness ($3,542) in the 14-D configuration with only 4 trades. Its slow mutation rate encourages fine-grained exploitation rather than aggressive exploration
+4. DE performs best overall, with the highest test fitness ($3,542) in the 14-D configuration with only 4 trades. Its slow mutation rate encourages fine-grained exploitation rather than aggressive exploration.
 
-5. At higher dimensionalities, the evaluation budget is the limiting factor. The main lesson of the experiment is the expressiveness vs searchability trade-off in the hypothesis space: richer solutions are possible with additional dimensions, but more evaluations are needed to find them.
+5. At higher dimensionalities, the evaluation budget is the limiting factor. The main lesson of the experiment is the expressiveness vs searchability trade-off in the hypothesis space: richer solutions are possible with additional dimensions, but more evaluations are required to find them.
 
-6. All optimisers outperform Random Search in the 14-D optimal configuration, confirming that population-based nature-inspired search offers genuine value over uninformed sampling
+6. All optimisers outperform Random Search in the 14-D optimal configuration, confirming that population-based nature-inspired search offers genuine value over uninformed sampling.
 
 ---
 
