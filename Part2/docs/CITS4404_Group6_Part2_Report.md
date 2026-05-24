@@ -13,10 +13,6 @@ author: |
   \textit{Team 6 · CITS4404 · University of Western Australia · May 2026}`{=latex}
 ---
 
-> **Abstract** — This paper presents the design, implementation, and experimental evaluation of a nature-inspired trading bot applied to Bitcoin/USD daily price data. The bot uses weighted moving average (WMA) crossover signals whose parameters are tuned by four population-based algorithms: Particle Swarm Optimisation (PSO), Differential Evolution (DE), a Genetic Algorithm (GA), and Random Search (baseline). Three hypothesis space configurations are compared — 7-D, 14-D, and 21-D — revealing a clear expressiveness–searchability trade-off. The 14-D configuration, combining a fast composite HIGH signal and a slow composite LOW signal, achieves the best test generalisation (DE: $3,542 from $1,000 starting capital, versus a $2,170 buy-and-hold baseline). All components are implemented from scratch without external optimisation libraries.
-
-> **Keywords** — *nature-inspired optimisation, trading bot, particle swarm optimisation, differential evolution, genetic algorithm, moving average crossover, bitcoin*
-
 
 <div class="page"/>
 
@@ -25,15 +21,6 @@ author: |
 ## I. Introduction
 
 This report documents the design, implementation, and experimental evaluation of a nature-inspired AI trading bot applied to Bitcoin/USD daily price data. The bot uses technical analysis (TA) indicators — specifically weighted moving average (WMA) crossovers — as its trading signals, with population-based optimisation algorithms tuning the strategy parameters from historical data. All components, including the bot building blocks and all four optimisers, are implemented from scratch with no external optimisation or trading libraries.
-
-### The bot uses a three-layer architecture
-
-- **Layer 1** — WMA filters (SMA, LMA, EMA) smooth the raw price series
-- **Layer 2** — Composite signal(s) and crossover detection produce BUY/SELL/HOLD decisions
-- **Layer 3** — Population-based optimisers (PSO, DE, GA, Random Search) tune the parameter vector $\theta$
-\begin{center}
-\includegraphics[width=0.75\linewidth]{architecture_diagram.png}
-\end{center}
 
 ### The bot workflow follows a four-stage optimisation
 
@@ -159,7 +146,7 @@ Three configurations were explored, with increasing hypothesis space size:
 
 This progression reflects the project specification's discussion of the trade-off between expressiveness and search space difficulty. The 14-D configuration corresponds to the two-signal generalisation described in spec Section 3 (Eq. 7), while 21-D extends this to the three-component MACD-style architecture.
 
-Trading rules are per the project specification, with Fitness = USD balance at the end:
+Trading rules are per the specification, with Fitness = USD balance at the end:
 
 1. **BUY** signal (+1) while holding cash → buy all BTC at P[t], pay 3% fee: `btc = cash × (1 - 0.03) / P[t]`
 2. **SELL** signal (-1) while holding BTC → sell all BTC for cash, pay 3% fee: `cash = btc × P[t] × (1 - 0.03)`
@@ -187,7 +174,7 @@ The selection below is motivated by the requirements of the 14-D continuous real
 | **GA** | Evolutionary | Tournament selection, uniform crossover, Gaussian mutation, elitism | pop size, cx_prob, mut_prob |
 | **Random Search** | Baseline | Uniform random sampling | max_evals = 3,030 |
 
-The choice of PSO is motivated by its swarm-based exploration and fast convergence in continuous spaces. DE was chosen as it performs well in real-parameter optimisation, particularly with respect to the trade-off between mutation and crossover. The GA employs selection pressure with elitism through the generations while the PSO works with swarm dynamics. The uninformed single-state baseline is defined to be Random Search. All four algorithms are run with a **equal evaluation budget** of 3,030 evaluations (`population_size × (max_iter + 1) = 30 × 101 = 3,030`), which allows for a fair comparison based on a fixed number of fitness evaluations, irrespective of the population structure.
+PSO, DE, GA and the uninformed single-state baseline is defined to be Random Search are run with a equal evaluation budget of 3,030 evaluations (population_size × (max_iter + 1) = 30 × 101 = 3,030), allowing a fair comparison based on a fixed number of fitness evaluations, irrespective of the population structure.
 
 ---
 
@@ -476,7 +463,7 @@ The performance and characteristics of the four optimisation algorithms (PSO, DE
 
 #### Key observations:
 - **DE** generalised best in the most important configuration (14-D), achieving the highest test fitness ($3,542) with only 4 trades. Its steady exploitation via conservative mutation (F=0.8, CR=0.9) avoids overfitting the training landscape.
-- **GA** trains best in 14-D ($64,057 training) but generalises slightly less well (8 trades vs 4 for DE), incurring higher fee cost on the test set.
+- **GA** trains best in 14-D ($64,057 training) but generalises slightly worse (8 trades vs 4 for DE), incurring higher fee cost on the test set.
 - **PSO** generalised best in 21-D ($1,851), suggesting its swarm dynamics handle larger spaces better than DE's population diversity in this setting.
 - **Random** Search is competitive in 14-D (3,358) but degrades worse in 21−D (1,419), confirming that directed search becomes progressively more valuable as dimensionality increases.
 - All population-based algorithms beat Random Search in 14-D, validating that nature-inspired search extracts more signal from the fitness landscape than pure random sampling.
@@ -491,11 +478,11 @@ The performance and characteristics of the four optimisation algorithms (PSO, DE
 
 3. 21-D hurts performance: adding 7 parameters for the MACD smoother reduces test fitness by ~47%. The 3,030-evaluation budget is too thin, leading to high variance and failure to beat buy-and-hold. Raising the budget proportionally (e.g., 3× for 21-D) would likely improve performance.
 
-4. DE performs best overall, with the highest test fitness ($3,542) in the 14-D configuration with only 4 trades. Its slow mutation rate encourages fine-grained exploitation rather than aggressive exploration.
+4. DE performs best overall, with the highest test fitness ($3,542) in 14-D with only 4 trades. Its slow mutation rate encourages fine-grained exploitation rather than aggressive exploration.
 
 5. At higher dimensionalities, the evaluation budget is the limiting factor. The main lesson of the experiment is the expressiveness vs searchability trade-off in the hypothesis space: richer solutions are possible with additional dimensions, but more evaluations are required to find them.
 
-6. All optimisers outperform Random Search in the 14-D optimal configuration, confirming that population-based nature-inspired search offers genuine value over uninformed sampling.
+6. All optimisers outperform Random Search in 14-D, confirming that population-based nature-inspired search offers genuine value over uninformed sampling.
 
 ---
 
