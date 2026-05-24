@@ -126,6 +126,7 @@ def plot_series(P_train, P_test, dates_train, dates_test):
     split = pd.to_datetime(SPLIT_DATE)
 
     fig, axes = plt.subplots(2, 1)
+    # plt.subplots_adjust(hspace=0.25) 
     #plot linear subplot
     axes[0].set_title("BTC/USD - Full Series") 
     axes[0].set_ylabel("USD") 
@@ -143,7 +144,7 @@ def plot_series(P_train, P_test, dates_train, dates_test):
     axes[1].legend(loc='upper right', fontsize=6)
 
     fig.autofmt_xdate()
-    fig.savefig("Part2/results/price_series.png")
+    fig.savefig("results/price_series.png")
     plt.close()
 
 if __name__ == '__main__': 
@@ -167,3 +168,4 @@ if __name__ == '__main__':
     print("\nDone! Tell the team data is ready:")
     print("  Janelle -> python janelle_de.py")
     print("  QiMing  -> python qiming_pso.py")
+    print(" Jacob    -> python jacob_ga.py")

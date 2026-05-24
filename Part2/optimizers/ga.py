@@ -58,20 +58,16 @@ class GA:
         Select one individual index via tournament selection.
 
         Steps:
-          1. Pick k random indices from the population (with replacement)
+          1. Pick k random indices from the population (without replacement)
           2. Return the index with the highest fitness among them
-
-        Parameters
-        ----------
-        fitness : 1-D array of fitness values (length pop_size)
-        k       : tournament size
-
-        Returns
-        -------
-        int : index of the winner
         """
-        # TODO: implement tournament selection
-        raise NotImplementedError
+        # fix: rng.choice (not choices), initialise winner to first candidate
+        indices = self.rng.choice(len(fitness), k, replace=False)
+        winner = indices[0]
+        for i in indices[1:]:
+            if fitness[i] > fitness[winner]:
+                winner = i
+        return int(winner)
 
     def _crossover(self, parent_a, parent_b):
         """
@@ -79,20 +75,19 @@ class GA:
 
         Steps:
           1. If rng.random() > cx_prob: return copies of both parents unchanged
-          2. Otherwise: for each gene j, pick from parent_a or parent_b with 50/50 chance
-             child_a[j] = parent_a[j] if rng.random() < 0.5 else parent_b[j]
-             child_b[j] = the other parent's gene (opposite of child_a)
-
-        Parameters
-        ----------
-        parent_a, parent_b : 1-D arrays of length n_dim
-
-        Returns
-        -------
-        child_a, child_b : two new 1-D arrays of length n_dim
+          2. Otherwise: for each gene j, pick from parent_a or parent_b with
+             50/50 chance; child_b gets the opposite gene
         """
-        # TODO: implement uniform crossover
-        raise NotImplementedError
+        # fix: start from copies, not empty lists
+        child_a = parent_a.copy()
+        child_b = parent_b.copy()
+        if self.rng.random() > self.cx_prob:
+            return child_a, child_b
+        for j in range(len(parent_a)):
+            if self.rng.random() < 0.5:
+                child_a[j] = parent_b[j]
+                child_b[j] = parent_a[j]
+        return child_a, child_b
 
     def _mutate(self, individual):
         """
@@ -102,18 +97,16 @@ class GA:
           1. For each gene j:
                if rng.random() < mut_prob:
                    individual[j] += rng.normal(0, sigma[j])
-          2. Clip the result to [lb[j], ub[j]] for every gene
-
-        Parameters
-        ----------
-        individual : 1-D array of length n_dim  (modified in place)
-
-        Returns
-        -------
-        individual : mutated and clipped array
+          2. Clip result to [lb[j], ub[j]] for every gene
         """
-        # TODO: implement Gaussian mutation
-        raise NotImplementedError
+        lb = self.bounds[:, 0]
+        ub = self.bounds[:, 1]
+        # fix: iterate over indices, not values; clamp low to lb not ub
+        for j in range(len(individual)):
+            if self.rng.random() < self.mut_prob:
+                individual[j] += self.rng.normal(0, self.sigma[j])
+            individual[j] = np.clip(individual[j], lb[j], ub[j])
+        return individual
 
     def optimise(self):
         """
@@ -125,44 +118,65 @@ class GA:
         best_fitness : float     — fitness of best_theta
         history      : list of global-best fitness per generation
                        (length = n_gen + 1, first entry = initial best)
-
-        Implementation steps
-        --------------------
-        1. Extract lb, ub, n_dim from self.bounds
-
-        2. Initialise population
-               population = rng.uniform(lb, ub, size=(pop_size, n_dim))
-
-        3. Evaluate fitness for all individuals
-               fitness = [fitness_fn(ind) for ind in population]
-
-        4. Find and record the initial best; append to history
-
-        5. For each generation in range(n_gen):
-
-            a. Build next generation (empty list)
-
-            b. Elitism — copy the current best individual directly into next_gen
-
-            c. Fill remaining pop_size - 1 slots:
-                 - Select parent_a via _tournament(fitness)
-                 - Select parent_b via _tournament(fitness)  (different from a)
-                 - Apply _crossover(parent_a, parent_b) -> child_a, child_b
-                 - Apply _mutate(child_a), _mutate(child_b)
-                 - Append child_a (and child_b if still need more slots)
-
-            d. Replace population with next_gen
-
-            e. Evaluate fitness for all individuals in new population
-
-            f. Find current best; update best_theta and best_fitness if improved
-
-            g. Append best_fitness to history
-
-        6. Return best_theta, best_fitness, history
         """
-        # TODO: implement optimise using the steps above
-        raise NotImplementedError
+        lb    = self.bounds[:, 0]
+        ub    = self.bounds[:, 1]
+        n_dim = self.bounds.shape[0]
+
+        # 2. Initialise population
+        population = self.rng.uniform(lb, ub, size=(self.pop_size, n_dim))
+
+        # 3. Evaluate fitness
+        fitness = [self.fitness_fn(ind) for ind in population]
+
+        # 4. Initial best
+        # fix: max(fitness) not max[fitness]
+        curr_best    = int(np.argmax(fitness))
+        best_theta   = population[curr_best].copy()
+        best_fitness = fitness[curr_best]
+        history      = [best_fitness]
+
+        # 5. Generational loop
+        for _ in range(self.n_gen):
+
+            # a+b. Start next gen with elite individual
+            # fix: append the actual individual, not the index
+            new_gen = [population[curr_best].copy()]
+
+            # c. Fill remaining slots
+            while len(new_gen) < self.pop_size:
+                # fix: call _tournament not tournament
+                idx_a = self._tournament(fitness)
+                idx_b = self._tournament(fitness)
+                while idx_b == idx_a:
+                    idx_b = self._tournament(fitness)
+
+                child_a, child_b = self._crossover(
+                    population[idx_a], population[idx_b]
+                )
+                self._mutate(child_a)
+                self._mutate(child_b)
+
+                new_gen.append(child_a)
+                # fix: check against pop_size, not n_gen
+                if len(new_gen) < self.pop_size:
+                    new_gen.append(child_b)
+
+            # d+e. Replace population and evaluate
+            population = new_gen
+            fitness    = [self.fitness_fn(ind) for ind in population]
+
+            # f. Update best
+            curr_best        = int(np.argmax(fitness))
+            local_best_fit   = fitness[curr_best]
+            if local_best_fit > best_fitness:
+                best_fitness = local_best_fit
+                best_theta   = population[curr_best].copy()
+
+            # g. Record
+            history.append(best_fitness)
+
+        return best_theta, best_fitness, history
 
     @property
     def n_evals(self):

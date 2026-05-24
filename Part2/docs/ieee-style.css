@@ -1,0 +1,182 @@
+/* ============================================================
+   IEEE-style CSS for VS Code Markdown PDF
+   Usage: add this path to "markdown-pdf.styles" in VS Code settings
+   ============================================================ */
+
+/* ── Page & body ─────────────────────────────────────────── */
+body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 10pt;
+    line-height: 1.4;
+    color: #000;
+    max-width: 7in;
+    margin: 0 auto;
+    padding: 0.75in 0.65in;
+    text-align: justify;
+    hyphens: auto;
+}
+
+/* ── Title ───────────────────────────────────────────────── */
+h1 {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 20pt;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 6pt;
+    margin-top: 0;
+    border: none;
+    line-height: 1.2;
+}
+
+/* ── Author / affiliation block (the paragraph after h1) ─── */
+h1 + p {
+    text-align: center;
+    font-size: 11pt;
+    margin-bottom: 12pt;
+    line-height: 1.6;
+}
+
+/* ── Section headers  (## I. INTRODUCTION) ───────────────── */
+h2 {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 10pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: center;
+    margin-top: 12pt;
+    margin-bottom: 4pt;
+    border: none;
+    letter-spacing: 0.03em;
+}
+
+/* ── Subsection headers  (### A. WMA Filters) ────────────── */
+h3 {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 10pt;
+    font-style: italic;
+    font-weight: bold;
+    text-align: left;
+    margin-top: 8pt;
+    margin-bottom: 2pt;
+    border: none;
+}
+
+/* ── Abstract block ──────────────────────────────────────── */
+blockquote {
+    font-size: 9pt;
+    margin: 10pt 24pt;
+    padding: 0;
+    border-left: none;
+    color: #000;
+    font-style: normal;
+}
+
+/* ── Body text paragraphs ────────────────────────────────── */
+p {
+    margin-top: 0;
+    margin-bottom: 5pt;
+    text-indent: 1em;
+}
+
+/* Don't indent first paragraph after a heading */
+h2 + p,
+h3 + p,
+blockquote + p {
+    text-indent: 0;
+}
+
+/* ── Tables ──────────────────────────────────────────────── */
+table {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 8.5pt;
+    border-collapse: collapse;
+    width: 100%;
+    margin: 6pt 0;
+}
+
+th {
+    border-top: 1.5px solid #000;
+    border-bottom: 1px solid #000;
+    padding: 3pt 6pt;
+    font-weight: bold;
+    text-align: center;
+}
+
+td {
+    border: none;
+    padding: 2pt 6pt;
+}
+
+tbody tr:last-child td {
+    border-bottom: 1.5px solid #000;
+}
+
+/* ── Figures & captions ──────────────────────────────────── */
+img {
+    display: block;
+    margin: 8pt auto;
+    max-width: 100%;
+}
+
+img + em,
+img + p > em {
+    display: block;
+    text-align: center;
+    font-size: 8.5pt;
+    font-style: normal;
+    margin-top: 2pt;
+    margin-bottom: 8pt;
+}
+
+/* ── Code blocks ─────────────────────────────────────────── */
+pre, code {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8pt;
+    background-color: #f8f8f8;
+    border: none;
+}
+
+pre {
+    padding: 4pt 8pt;
+    margin: 4pt 0;
+    overflow-x: auto;
+}
+
+/* ── Inline code ─────────────────────────────────────────── */
+code {
+    padding: 0 2pt;
+    background: none;
+}
+
+/* ── Ordered / unordered lists ───────────────────────────── */
+ul, ol {
+    font-size: 10pt;
+    margin: 4pt 0;
+    padding-left: 18pt;
+}
+
+li {
+    margin-bottom: 2pt;
+}
+
+/* ── Horizontal rules (section dividers) ────────────────── */
+hr {
+    display: none;
+}
+
+/* ── References section ──────────────────────────────────── */
+h2:last-of-type + ol,
+h2:last-of-type ~ ol {
+    font-size: 9pt;
+    padding-left: 20pt;
+}
+
+/* ── Page break utility ──────────────────────────────────── */
+.page {
+    page-break-after: always;
+}
+
+/* ── Strong / bold ───────────────────────────────────────── */
+strong {
+    font-weight: bold;
+}

@@ -1,5 +1,0 @@
-Algorithm,Train ($),Test ($),Test trades,Eval budget
-Buy-and-hold,14799.81,2169.58,1,—
-PSO,62459.22,2530.83,6,3030
-DE,52938.93,3205.87,8,3030
-RS,54353.26,1419.02,16,3030
