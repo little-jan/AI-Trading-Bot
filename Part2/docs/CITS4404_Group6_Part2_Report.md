@@ -13,7 +13,7 @@ author: |
   \textit{Team 6 · CITS4404 · University of Western Australia · May 2026}`{=latex}
 ---
 \begin{center}
-\textbf{word count - 3106}
+\textbf{word count - 2995}
 \end{center}
 
 <div class="page"/>
@@ -57,7 +57,7 @@ The split is chronological: earlier prices are used to train the model, and unse
 \begin{center}
 \includegraphics[width=0.60\linewidth]{../results/price_series.png}
 \end{center}
-> *Figure 1: BTC/USD daily closing price (linear and log scale). Blue = training set (2014–2019), orange = test set (2020–2022). Red dotted line marks the train/test split.*
+> *Figure 1: BTC/USD daily closing price. Blue = training set (2014–2019), orange = test set (2020–2022). Red dotted line marks the train/test split.*
 
 **Buy-and-hold baseline (starting capital $1,000):**
 
@@ -123,7 +123,7 @@ A golden cross (HIGH crosses above LOW) triggers a BUY; a death cross triggers a
 \includegraphics[width=0.60\linewidth]{bw_complex_trading_logic.png}
 \end{center}
 *Figure 5: 14-D bot architecture*. 
-> Price P feeds into six WMA filters — three per signal. HIGH uses fast windows (2–80d); LOW uses slow windows (10–300d). All nine weights and window sizes are tuned by the optimiser.
+> Price P feeds into six WMA filters,  three per signal. HIGH uses fast windows (2–80d); LOW uses slow windows (10–300d). All nine weights and window sizes are tuned by the optimiser.
 ```{=latex}
 \newpage
 ```
@@ -131,10 +131,10 @@ A golden cross (HIGH crosses above LOW) triggers a BUY; a death cross triggers a
 \includegraphics[width=0.60\linewidth]{flow_diagram_smooth_d.png}
 \end{center}
 *Figure 6: 21-D MACD-style extension* 
->The difference D = HIGH - LOW is passed through a third composite filter (w7·SMA(d7) + w8·LMA(d8) + w9·EMA(d9)) before crossover detection — analogous to the MACD signal line.*
+>The difference D = HIGH - LOW is passed through a third composite filter (w7·SMA(d7) + w8·LMA(d8) + w9·EMA(d9)) before crossover detection, analogous to the MACD signal line.*
 
 ![Demo bot BUY/SELL markers on training set](../results/demo_trades.png)
-*Figure 7: BUY (green) and SELL (red) signals from a manually set $\theta$ — SMA-10 as HIGH vs SMA-40 as LOW. Demonstrates the crossover strategy before optimisation.*
+*Figure 7: BUY/SELL signals from manual $\theta$ (SMA-10 vs SMA-40), showing the pre-optimisation crossover strategy.*
 
 ### III-C. Hypothesis Space and Dimensionality
 
@@ -379,7 +379,7 @@ All four algorithms returned close to starting capital (75–89 train). The 7-D 
 All four algorithms outperform buy-and-hold on the unseen test set. The transition from 7-D to 14-D gives a 700–750× improvement in test fitness. DE generalised most consistently across seeds (std ±$460 test), while GA had higher variance (std ±$449) and higher training scores ($59,369 mean). The best single run (DE seed=42: $3,542) is above the 10-seed mean ($3,080), indicating the fixed seed was a slightly favourable starting point.
 
 ![Test set buy/sell markers — 14-D, all algorithms](../results/test_trades_14D.png)
-*Figure 24: BUY (green) and SELL (red) markers for all four algorithms on the held-out test set (14-D). Compared to 7-D (Figure 23), all algorithms make significantly fewer trades (4–8), avoiding fee erosion and producing positive returns above buy-and-hold.*
+*Figure 24: BUY/SELL markers on the 14-D test set, with fewer trades (4–8) and returns above buy-and-hold.*
 
 ```{=latex}
 \newpage
@@ -400,19 +400,19 @@ All four algorithms outperform buy-and-hold on the unseen test set. The transiti
 Adding the MACD smoother (7 extra parameters) hurts performance — test fitness falls ~47% relative to 14-D; no algorithms beating buy-and-hold. Large standard deviations (±3,000–6,000) indicate 3,030-evaluation budget is not enough for a reliable search of 21-D.
 
 ![Test set buy/sell markers — 21-D, all algorithms](../results/test_trades_21D.png)
-*Figure 25: BUY (green) and SELL (red) markers for all four algorithms on the held-out test set (21-D). Higher trade frequency compared to 14-D reflects noisier signals from the under-converged 21-D search — the optimiser could not find clean threshold-crossing parameters within the 3,030-evaluation budget.* 
+*Figure 25: BUY/SELL markers on the 21-D test set, showing higher trade frequency from under-converged search.* 
 
 ### VI-D. Filter Weight Analysis (7-D best $\theta$)
 
 All algorithms in 7-D independently converged to nearly identical solutions:
 
-| Algorithm | SMA weight | LMA weight | EMA weight | Window |
+| Algorithm | SMA  | LMA  | EMA  | Window |
 |-----------|-----------|-----------|-----------|--------|
 | PSO | 76.7% | 23.3% | ~0% | 80d |
 | DE | 72.5% | 27.4% | ~0% | 75–76d |
 | GA | 74.2% | 25.7% | ~0% | 71–77d |
 
-EMA weight went to ~0% for all algorithms. SMA dominated (~75%) with long windows (~75–80 days) as a long-term trend smoother. The fact that independent convergence leads to the same solution is strong evidence that the 7-D landscape has a unique trivial global optimum and no exploitable structure.
+EMA weight went to ~0% for all algorithms. No exploitable structure.
 
 <div class="page"/>
 
