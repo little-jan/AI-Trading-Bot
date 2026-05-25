@@ -12,7 +12,9 @@ author: |
   \vspace{0.2cm} \\
   \textit{Team 6 · CITS4404 · University of Western Australia · May 2026}`{=latex}
 ---
-
+\begin{center}
+\textbf{word count - 3106}
+\end{center}
 
 <div class="page"/>
 
