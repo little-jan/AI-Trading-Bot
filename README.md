@@ -58,7 +58,7 @@ BTC-USD price data is pre-loaded in `Part2/data/`.
 
 | Mode | Setting | Estimated time |
 |------|---------|----------------|
-| Default | `SKIP_GRID_SEARCH = True` | ~2–5 min |
+| Default | `SKIP_GRID_SEARCH = True` | ~1–2 min |
 | Full rerun | `SKIP_GRID_SEARCH = False` | ~40–50 min |
 
 `SKIP_GRID_SEARCH` is in **Section 4.1**. When `True`, pre-computed
