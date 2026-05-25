@@ -12,11 +12,9 @@ author: |
   \vspace{0.2cm} \\
   \textit{Team 6 · CITS4404 · University of Western Australia · May 2026}`{=latex}
 ---
-
-> **Abstract** — This paper presents the design, implementation, and experimental evaluation of a nature-inspired trading bot applied to Bitcoin/USD daily price data. The bot uses weighted moving average (WMA) crossover signals whose parameters are tuned by four population-based algorithms: Particle Swarm Optimisation (PSO), Differential Evolution (DE), a Genetic Algorithm (GA), and Random Search (baseline). Three hypothesis space configurations are compared — 7-D, 14-D, and 21-D — revealing a clear expressiveness–searchability trade-off. The 14-D configuration, combining a fast composite HIGH signal and a slow composite LOW signal, achieves the best test generalisation (DE: $3,542 from $1,000 starting capital, versus a $2,170 buy-and-hold baseline). All components are implemented from scratch without external optimisation libraries.
-
-> **Keywords** — *nature-inspired optimisation, trading bot, particle swarm optimisation, differential evolution, genetic algorithm, moving average crossover, bitcoin*
-
+\begin{center}
+\textbf{word count - 2995}
+\end{center}
 
 <div class="page"/>
 
@@ -25,15 +23,6 @@ author: |
 ## I. Introduction
 
 This report documents the design, implementation, and experimental evaluation of a nature-inspired AI trading bot applied to Bitcoin/USD daily price data. The bot uses technical analysis (TA) indicators — specifically weighted moving average (WMA) crossovers — as its trading signals, with population-based optimisation algorithms tuning the strategy parameters from historical data. All components, including the bot building blocks and all four optimisers, are implemented from scratch with no external optimisation or trading libraries.
-
-### The bot uses a three-layer architecture
-
-- **Layer 1** — WMA filters (SMA, LMA, EMA) smooth the raw price series
-- **Layer 2** — Composite signal(s) and crossover detection produce BUY/SELL/HOLD decisions
-- **Layer 3** — Population-based optimisers (PSO, DE, GA, Random Search) tune the parameter vector $\theta$
-\begin{center}
-\includegraphics[width=0.75\linewidth]{architecture_diagram.png}
-\end{center}
 
 ### The bot workflow follows a four-stage optimisation
 
@@ -68,7 +57,7 @@ The split is chronological: earlier prices are used to train the model, and unse
 \begin{center}
 \includegraphics[width=0.60\linewidth]{../results/price_series.png}
 \end{center}
-> *Figure 1: BTC/USD daily closing price (linear and log scale). Blue = training set (2014–2019), orange = test set (2020–2022). Red dotted line marks the train/test split.*
+> *Figure 1: BTC/USD daily closing price. Blue = training set (2014–2019), orange = test set (2020–2022). Red dotted line marks the train/test split.*
 
 **Buy-and-hold baseline (starting capital $1,000):**
 
@@ -134,7 +123,7 @@ A golden cross (HIGH crosses above LOW) triggers a BUY; a death cross triggers a
 \includegraphics[width=0.60\linewidth]{bw_complex_trading_logic.png}
 \end{center}
 *Figure 5: 14-D bot architecture*. 
-> Price P feeds into six WMA filters — three per signal. HIGH uses fast windows (2–80d); LOW uses slow windows (10–300d). All nine weights and window sizes are tuned by the optimiser.
+> Price P feeds into six WMA filters,  three per signal. HIGH uses fast windows (2–80d); LOW uses slow windows (10–300d). All nine weights and window sizes are tuned by the optimiser.
 ```{=latex}
 \newpage
 ```
@@ -142,10 +131,10 @@ A golden cross (HIGH crosses above LOW) triggers a BUY; a death cross triggers a
 \includegraphics[width=0.60\linewidth]{flow_diagram_smooth_d.png}
 \end{center}
 *Figure 6: 21-D MACD-style extension* 
->The difference D = HIGH - LOW is passed through a third composite filter (w7·SMA(d7) + w8·LMA(d8) + w9·EMA(d9)) before crossover detection — analogous to the MACD signal line.*
+>The difference D = HIGH - LOW is passed through a third composite filter (w7·SMA(d7) + w8·LMA(d8) + w9·EMA(d9)) before crossover detection, analogous to the MACD signal line.*
 
 ![Demo bot BUY/SELL markers on training set](../results/demo_trades.png)
-*Figure 7: BUY (green) and SELL (red) signals from a manually set $\theta$ — SMA-10 as HIGH vs SMA-40 as LOW. Demonstrates the crossover strategy before optimisation.*
+*Figure 7: BUY/SELL signals from manual $\theta$ (SMA-10 vs SMA-40), showing the pre-optimisation crossover strategy.*
 
 ### III-C. Hypothesis Space and Dimensionality
 
@@ -159,7 +148,7 @@ Three configurations were explored, with increasing hypothesis space size:
 
 This progression reflects the project specification's discussion of the trade-off between expressiveness and search space difficulty. The 14-D configuration corresponds to the two-signal generalisation described in spec Section 3 (Eq. 7), while 21-D extends this to the three-component MACD-style architecture.
 
-Trading rules are per the project specification, with Fitness = USD balance at the end:
+Trading rules are per the specification, with Fitness = USD balance at the end:
 
 1. **BUY** signal (+1) while holding cash → buy all BTC at P[t], pay 3% fee: `btc = cash × (1 - 0.03) / P[t]`
 2. **SELL** signal (-1) while holding BTC → sell all BTC for cash, pay 3% fee: `cash = btc × P[t] × (1 - 0.03)`
@@ -187,7 +176,7 @@ The selection below is motivated by the requirements of the 14-D continuous real
 | **GA** | Evolutionary | Tournament selection, uniform crossover, Gaussian mutation, elitism | pop size, cx_prob, mut_prob |
 | **Random Search** | Baseline | Uniform random sampling | max_evals = 3,030 |
 
-The choice of PSO is motivated by its swarm-based exploration and fast convergence in continuous spaces. DE was chosen as it performs well in real-parameter optimisation, particularly with respect to the trade-off between mutation and crossover. The GA employs selection pressure with elitism through the generations while the PSO works with swarm dynamics. The uninformed single-state baseline is defined to be Random Search. All four algorithms are run with a **equal evaluation budget** of 3,030 evaluations (`population_size × (max_iter + 1) = 30 × 101 = 3,030`), which allows for a fair comparison based on a fixed number of fitness evaluations, irrespective of the population structure.
+PSO, DE, GA and the uninformed single-state baseline is defined to be Random Search are run with a equal evaluation budget of 3,030 evaluations (population_size × (max_iter + 1) = 30 × 101 = 3,030), allowing a fair comparison based on a fixed number of fitness evaluations, irrespective of the population structure.
 
 ---
 
@@ -289,13 +278,13 @@ PSO performance is examined across 16 hyperparameter configurations in 7-D, 14-D
 \begin{center}
 \includegraphics[width=0.70\linewidth]{../results/pso_convergence_21D.png}
 \end{center}
-*Figure 13: PSO convergence for all 16 configurations (21-D). Lower ceiling and wider variance than 14-D — the larger search space requires more evaluations to converge reliably.*
+*Figure 13: PSO convergence for all 16 configurations (21-D). Lower ceiling and wider variance than 14-D - the larger search space requires more evaluations to converge reliably.*
 
-**Key PSO finding:** Strong social coefficient (c2=2.0) helped across all three dimensions. Best fitness drops sharply from 65,687(14−D) to 24,531 (21-D) with identical budget, demonstrating how search quality degrades as dimensionality increases.
+**Key PSO finding:** Strong social coefficient (c2=2.0) helped across all three dimensions. Best fitness drops sharply from 65,687 (14-D) to 24,531 (21-D) with identical budget, demonstrating how search quality degrades as dimensionality increases.
 
 ---
 
-### V-C. GA — 18 Configurations
+### V-C. GA - 18 Configurations
 
 We conducted an evaluation of a grid of 18 combinations of genetic algorithm (GA) hyperparameters to understand the effect of population size, crossover probability, and mutation probability on the optimisation performance over 7-D, 14-D, and 21-D parameterisations. Each configuration was run to a fixed evaluation budget: results compared based on final training fitness and convergence behaviour to determine robust settings per dimensionality.
 
@@ -390,7 +379,7 @@ All four algorithms returned close to starting capital (75–89 train). The 7-D 
 All four algorithms outperform buy-and-hold on the unseen test set. The transition from 7-D to 14-D gives a 700–750× improvement in test fitness. DE generalised most consistently across seeds (std ±$460 test), while GA had higher variance (std ±$449) and higher training scores ($59,369 mean). The best single run (DE seed=42: $3,542) is above the 10-seed mean ($3,080), indicating the fixed seed was a slightly favourable starting point.
 
 ![Test set buy/sell markers — 14-D, all algorithms](../results/test_trades_14D.png)
-*Figure 24: BUY (green) and SELL (red) markers for all four algorithms on the held-out test set (14-D). Compared to 7-D (Figure 23), all algorithms make significantly fewer trades (4–8), avoiding fee erosion and producing positive returns above buy-and-hold.*
+*Figure 24: BUY/SELL markers on the 14-D test set, with fewer trades (4–8) and returns above buy-and-hold.*
 
 ```{=latex}
 \newpage
@@ -411,19 +400,19 @@ All four algorithms outperform buy-and-hold on the unseen test set. The transiti
 Adding the MACD smoother (7 extra parameters) hurts performance — test fitness falls ~47% relative to 14-D; no algorithms beating buy-and-hold. Large standard deviations (±3,000–6,000) indicate 3,030-evaluation budget is not enough for a reliable search of 21-D.
 
 ![Test set buy/sell markers — 21-D, all algorithms](../results/test_trades_21D.png)
-*Figure 25: BUY (green) and SELL (red) markers for all four algorithms on the held-out test set (21-D). Higher trade frequency compared to 14-D reflects noisier signals from the under-converged 21-D search — the optimiser could not find clean threshold-crossing parameters within the 3,030-evaluation budget.* 
+*Figure 25: BUY/SELL markers on the 21-D test set, showing higher trade frequency from under-converged search.* 
 
 ### VI-D. Filter Weight Analysis (7-D best $\theta$)
 
 All algorithms in 7-D independently converged to nearly identical solutions:
 
-| Algorithm | SMA weight | LMA weight | EMA weight | Window |
+| Algorithm | SMA  | LMA  | EMA  | Window |
 |-----------|-----------|-----------|-----------|--------|
 | PSO | 76.7% | 23.3% | ~0% | 80d |
 | DE | 72.5% | 27.4% | ~0% | 75–76d |
 | GA | 74.2% | 25.7% | ~0% | 71–77d |
 
-EMA weight went to ~0% for all algorithms. SMA dominated (~75%) with long windows (~75–80 days) as a long-term trend smoother. The fact that independent convergence leads to the same solution is strong evidence that the 7-D landscape has a unique trivial global optimum and no exploitable structure.
+EMA weight went to ~0% for all algorithms. No exploitable structure.
 
 <div class="page"/>
 
@@ -476,26 +465,26 @@ The performance and characteristics of the four optimisation algorithms (PSO, DE
 
 #### Key observations:
 - **DE** generalised best in the most important configuration (14-D), achieving the highest test fitness ($3,542) with only 4 trades. Its steady exploitation via conservative mutation (F=0.8, CR=0.9) avoids overfitting the training landscape.
-- **GA** trains best in 14-D ($64,057 training) but generalises slightly less well (8 trades vs 4 for DE), incurring higher fee cost on the test set.
+- **GA** trains best in 14-D ($64,057 training) but generalises slightly worse (8 trades vs 4 for DE), incurring higher fee cost on the test set.
 - **PSO** generalised best in 21-D ($1,851), suggesting its swarm dynamics handle larger spaces better than DE's population diversity in this setting.
-- **Random** Search is competitive in 14-D (3,358) but degrades worse in 21−D (1,419), confirming that directed search becomes progressively more valuable as dimensionality increases.
+- **Random** Search is competitive in 14-D (3,358) but degrades worse in 21-D (1,419), confirming that directed search becomes progressively more valuable as dimensionality increases.
 - All population-based algorithms beat Random Search in 14-D, validating that nature-inspired search extracts more signal from the fitness landscape than pure random sampling.
 
 ---
 
 ## IX. Conclusions
 
-1. 7-D is not enough to build a workable trading strategy. Single-signal crossover vs. raw price negligible return (75−89 training,136-154 test). All algorithms found the same degenerate SMA-dominated solution independently, confirming the landscape is trivial.
+1. 7-D is not enough to build a workable trading strategy. Single-signal crossover vs. raw price negligible return (75-89 training,136-154 test). All algorithms found the same degenerate SMA-dominated solution independently, confirming the landscape is trivial.
 
 2. The minimum viable and optimal dimensionality of this evaluation budget is 14-D. The HIGH/LOW two-signal crossover gives a test fitness 700-750x better than 7-D, and all four algorithms beat buy-and-hold on the held-out test set, with DE having the best generalisation ($3,542).
 
 3. 21-D hurts performance: adding 7 parameters for the MACD smoother reduces test fitness by ~47%. The 3,030-evaluation budget is too thin, leading to high variance and failure to beat buy-and-hold. Raising the budget proportionally (e.g., 3× for 21-D) would likely improve performance.
 
-4. DE performs best overall, with the highest test fitness ($3,542) in the 14-D configuration with only 4 trades. Its slow mutation rate encourages fine-grained exploitation rather than aggressive exploration.
+4. DE performs best overall, with the highest test fitness ($3,542) in 14-D with only 4 trades. Its slow mutation rate encourages fine-grained exploitation rather than aggressive exploration.
 
 5. At higher dimensionalities, the evaluation budget is the limiting factor. The main lesson of the experiment is the expressiveness vs searchability trade-off in the hypothesis space: richer solutions are possible with additional dimensions, but more evaluations are required to find them.
 
-6. All optimisers outperform Random Search in the 14-D optimal configuration, confirming that population-based nature-inspired search offers genuine value over uninformed sampling.
+6. All optimisers outperform Random Search in 14-D, confirming that population-based nature-inspired search offers genuine value over uninformed sampling.
 
 ---
 
